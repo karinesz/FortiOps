@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FortiOps CLI — Painel de Troubleshooting FortiGate</title>
-    
+    <title>FortiOps CLI — Painel de Troubleshooting & Operações FortiGate</title>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    
+
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -45,7 +45,7 @@
     </script>
 
     <style>
-        /* Estilização da barra de rolagem para estética NOC */
+        /* Barra de rolagem estilizada para estética NOC */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -60,8 +60,8 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #3B4E6E;
         }
-        
-        /* Animação suave para toasts e modais */
+
+        /* Animação suave */
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
@@ -74,7 +74,7 @@
 <body class="bg-noc-bg text-slate-200 font-sans antialiased min-h-screen selection:bg-forti-red/30 selection:text-white">
 
     <!-- =========================================================
-         TELA DE CARREGAMENTO INICIAL (AUTH & DB SYNC)
+         TELA DE CARREGAMENTO INICIAL
          ========================================================= -->
     <div id="loading-screen" class="fixed inset-0 z-50 bg-noc-bg flex flex-col items-center justify-center p-4">
         <div class="flex items-center gap-3 mb-4">
@@ -88,7 +88,7 @@
         </div>
         <div class="flex items-center gap-2 text-sm text-slate-400 mt-2">
             <i class="fa-solid fa-circle-notch fa-spin text-forti-red"></i>
-            <span>Conectando ao banco de dados...</span>
+            <span>Inicializando painel...</span>
         </div>
     </div>
 
@@ -96,27 +96,23 @@
          TELA DE LOGIN
          ========================================================= -->
     <div id="login-screen" class="hidden min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-        <!-- Efeitos visuais de fundo -->
         <div class="absolute top-0 left-1/4 w-96 h-96 bg-forti-red/10 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-forti-orange/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="w-full max-w-md bg-noc-panel border border-noc-border rounded-2xl shadow-2xl p-6 sm:p-8 relative z-10 animate-fade-in">
-            <!-- Cabeçalho Login -->
             <div class="flex flex-col items-center text-center mb-8">
                 <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-forti-red to-forti-orange flex items-center justify-center shadow-lg shadow-forti-red/25 mb-4">
                     <i class="fa-solid fa-terminal text-white text-2xl"></i>
                 </div>
                 <h1 class="text-2xl font-bold text-white tracking-tight">FortiOps <span class="text-forti-red">CLI</span></h1>
-                <p class="text-sm text-slate-400 mt-1">Automação de Testes & Troubleshooting FortiGate</p>
+                <p class="text-sm text-slate-400 mt-1">Automação de Testes & Operações FortiGate</p>
             </div>
 
-            <!-- Alerta de erro no login -->
             <div id="login-error" class="hidden mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-center gap-2">
                 <i class="fa-solid fa-triangle-exclamation"></i>
                 <span id="login-error-msg">Usuário ou senha inválidos.</span>
             </div>
 
-            <!-- Formulário de Login -->
             <form id="login-form" class="space-y-4">
                 <div>
                     <label for="login-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Usuário ou E-mail</label>
@@ -150,7 +146,6 @@
                 </button>
             </form>
 
-            <!-- Dica discreta do usuário padrão (exibida apenas se admin/admin123 ainda existir) -->
             <div id="default-admin-hint" class="hidden mt-6 pt-5 border-t border-noc-border text-center">
                 <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/70 border border-slate-700/70 text-xs text-slate-400">
                     <i class="fa-solid fa-circle-info text-forti-orange"></i>
@@ -226,6 +221,13 @@
                     </span>
                 </button>
 
+                <button data-tab="portas" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-plug-circle-check w-4 text-center"></i>
+                        <span>Portas TCP/UDP & Ferramentas</span>
+                    </span>
+                </button>
+
                 <button data-tab="sdwan" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:bg-noc-card hover:text-slate-200">
                     <span class="flex items-center gap-3">
                         <i class="fa-solid fa-network-wired w-4 text-center"></i>
@@ -242,7 +244,7 @@
                     <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Em breve</span>
                 </button>
 
-                <!-- Seção Administrativa (visível apenas para Administradores) -->
+                <!-- Seção Administrativa (apenas Administradores) -->
                 <div id="admin-nav-section" class="hidden pt-4 mt-4 border-t border-noc-border">
                     <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Administração</p>
                     <button data-tab="usuarios" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
@@ -284,7 +286,6 @@
                  ABA 0: PÁGINA INICIAL (DASHBOARD)
                  ===================================================== -->
             <section id="tab-inicio" class="tab-content max-w-6xl mx-auto space-y-6 animate-fade-in">
-                <!-- Cabeçalho de Boas-Vindas -->
                 <div class="bg-gradient-to-br from-noc-panel via-noc-panel to-noc-card border border-noc-border rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
                     <div class="absolute -top-12 -right-12 w-48 h-48 bg-forti-red/10 rounded-full blur-3xl pointer-events-none"></div>
                     <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
@@ -314,7 +315,6 @@
                     </div>
                 </div>
 
-                <!-- Grade de Módulos -->
                 <div>
                     <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3.5 px-1">Módulos e Ferramentas</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -339,7 +339,7 @@
                         </div>
 
                         <!-- Card: Troca de Firewall -->
-                        <div onclick="switchTab('troca')" class="group cursor-pointer bg-noc-panel hover:bg-noc-card border border-noc-border hover:border-forti-orange/50 rounded-2xl p-5 shadow-lg transition flex flex-col justify-between">
+                        <div onclick="switchTab('troca')" class="group cursor-pointer bg-noc-panel hover:bg-noc-card border border-noc-border hover:border-sky-500/50 rounded-2xl p-5 shadow-lg transition flex flex-col justify-between">
                             <div>
                                 <div class="flex items-start justify-between gap-3 mb-4">
                                     <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 group-hover:scale-105 transition">
@@ -358,8 +358,28 @@
                             </div>
                         </div>
 
+                        <!-- Card: Portas TCP/UDP & Ferramentas -->
+                        <div onclick="switchTab('portas')" class="group cursor-pointer bg-noc-panel hover:bg-noc-card border border-noc-border hover:border-cyan-500/50 rounded-2xl p-5 shadow-lg transition flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-start justify-between gap-3 mb-4">
+                                    <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 group-hover:scale-105 transition">
+                                        <i class="fa-solid fa-plug-circle-check text-lg"></i>
+                                    </div>
+                                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Disponível</span>
+                                </div>
+                                <h4 class="text-base font-bold text-white group-hover:text-cyan-400 transition">Portas TCP/UDP & Ferramentas</h4>
+                                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                    Teste de portas TCP/UDP (navegador + FortiGate/PowerShell/Linux), Consulta DNS online real (DoH) e Calculadora de Sub-rede IPv4.
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-noc-border/60 flex items-center justify-between text-xs font-medium text-slate-300 group-hover:text-white">
+                                <span>Abrir ferramentas</span>
+                                <i class="fa-solid fa-arrow-right text-cyan-400 group-hover:translate-x-1 transition"></i>
+                            </div>
+                        </div>
+
                         <!-- Card: SD-WAN -->
-                        <div onclick="switchTab('sdwan')" class="group cursor-pointer bg-noc-panel hover:bg-noc-card border border-noc-border hover:border-slate-600 rounded-2xl p-5 shadow-lg transition flex flex-col justify-between opacity-85 hover:opacity-100">
+                        <div onclick="switchTab('sdwan')" class="group cursor-pointer bg-noc-panel hover:bg-noc-card border border-noc-border hover:border-slate-600 rounded-2xl p-5 shadow-lg transition flex flex-col justify-between opacity-80 hover:opacity-100">
                             <div>
                                 <div class="flex items-start justify-between gap-3 mb-4">
                                     <div class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400">
@@ -369,17 +389,17 @@
                                 </div>
                                 <h4 class="text-base font-bold text-white">SD-WAN</h4>
                                 <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
-                                    Templates e diagnósticos para Performance SLAs, regras SD-WAN, membros de zona e verificação de health-check.
+                                    Módulo reservado para futuras automações de SD-WAN quando você solicitar.
                                 </p>
                             </div>
                             <div class="mt-4 pt-3 border-t border-noc-border/60 flex items-center justify-between text-xs font-medium text-slate-400">
-                                <span>Ver detalhes</span>
+                                <span>Em desenvolvimento</span>
                                 <i class="fa-solid fa-clock text-slate-500"></i>
                             </div>
                         </div>
 
                         <!-- Card: Autenticações -->
-                        <div onclick="switchTab('autenticacoes')" class="group cursor-pointer bg-noc-panel hover:bg-noc-card border border-noc-border hover:border-slate-600 rounded-2xl p-5 shadow-lg transition flex flex-col justify-between opacity-85 hover:opacity-100">
+                        <div onclick="switchTab('autenticacoes')" class="group cursor-pointer bg-noc-panel hover:bg-noc-card border border-noc-border hover:border-slate-600 rounded-2xl p-5 shadow-lg transition flex flex-col justify-between opacity-80 hover:opacity-100">
                             <div>
                                 <div class="flex items-start justify-between gap-3 mb-4">
                                     <div class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400">
@@ -389,17 +409,17 @@
                                 </div>
                                 <h4 class="text-base font-bold text-white">Autenticações</h4>
                                 <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
-                                    Comandos para testes de LDAP, RADIUS, FSSO, SSL-VPN e SAML com debugs direcionados para autenticação.
+                                    Módulo reservado para futuras automações de autenticação quando você solicitar.
                                 </p>
                             </div>
                             <div class="mt-4 pt-3 border-t border-noc-border/60 flex items-center justify-between text-xs font-medium text-slate-400">
-                                <span>Ver detalhes</span>
+                                <span>Em desenvolvimento</span>
                                 <i class="fa-solid fa-clock text-slate-500"></i>
                             </div>
                         </div>
 
                         <!-- Card: Gestão de Usuários (Apenas Admin) -->
-                        <div id="home-card-usuarios" onclick="switchTab('usuarios')" class="hidden group cursor-pointer bg-noc-panel hover:bg-noc-card border border-noc-border hover:border-forti-red/50 rounded-2xl p-5 shadow-lg transition flex flex-col justify-between">
+                        <div id="home-card-usuarios" onclick="switchTab('usuarios')" class="hidden group cursor-pointer bg-noc-panel hover:bg-noc-card border border-noc-border hover:border-purple-500/50 rounded-2xl p-5 shadow-lg transition flex flex-col justify-between">
                             <div>
                                 <div class="flex items-start justify-between gap-3 mb-4">
                                     <div class="w-11 h-11 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 group-hover:scale-105 transition">
@@ -418,7 +438,7 @@
                             </div>
                         </div>
 
-                        <!-- Card: Segurança da Conta / Alterar Senha -->
+                        <!-- Card: Segurança da Conta -->
                         <div onclick="openChangePasswordModal()" class="group cursor-pointer bg-noc-panel hover:bg-noc-card border border-noc-border hover:border-emerald-500/50 rounded-2xl p-5 shadow-lg transition flex flex-col justify-between">
                             <div>
                                 <div class="flex items-start justify-between gap-3 mb-4">
@@ -445,21 +465,20 @@
                  ABA 1: TESTES & TROUBLESHOOTING
                  ===================================================== -->
             <section id="tab-troubleshooting" class="tab-content hidden max-w-6xl mx-auto space-y-6 animate-fade-in">
-                <!-- Cabeçalho -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-noc-border">
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-forti-red animate-pulse"></span>
                             <h2 class="text-xl sm:text-2xl font-bold text-white">Testes & Troubleshooting</h2>
                         </div>
-                        <p class="text-sm text-slate-400 mt-1">Preencha apenas os parâmetros desejados para gerar os comandos prontos para a CLI do FortiGate.</p>
+                        <p class="text-sm text-slate-400 mt-1">Preencha apenas os parâmetros desejados — campos vazios são ignorados automaticamente na geração da CLI.</p>
                     </div>
                     <div class="flex items-center gap-2.5">
                         <button id="btn-clear-params" class="px-3.5 py-2 rounded-xl bg-noc-card hover:bg-slate-800 border border-noc-border text-xs sm:text-sm font-medium text-slate-300 transition flex items-center gap-2">
                             <i class="fa-solid fa-eraser"></i>
                             <span>Limpar</span>
                         </button>
-                        <button id="btn-copy-all" disabled class="px-4 py-2 rounded-xl bg-gradient-to-r from-forti-red to-forti-orange hover:from-forti-redDark hover:to-orange-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold shadow-lg shadow-forti-red/20 transition flex items-center gap-2">
+                        <button id="btn-copy-all-cli" disabled class="px-4 py-2 rounded-xl bg-gradient-to-r from-forti-red to-forti-orange hover:from-forti-redDark hover:to-orange-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold shadow-lg transition flex items-center gap-2">
                             <i class="fa-regular fa-copy"></i>
                             <span>Copiar Tudo</span>
                         </button>
@@ -470,330 +489,558 @@
                 <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 shadow-lg space-y-4">
                     <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
                         <i class="fa-solid fa-sliders text-forti-orange"></i>
-                        Parâmetros do Diagnóstico
+                        Parâmetros de Tráfego
                     </h3>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
-                            <label for="param-src" class="block text-xs font-medium text-slate-400 mb-1.5">IP de Origem (Source)</label>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">IP de Origem</label>
                             <input type="text" id="param-src" placeholder="ex: 10.10.1.50"
                                 class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-forti-red transition">
                         </div>
 
                         <div>
-                            <label for="param-dst" class="block text-xs font-medium text-slate-400 mb-1.5">IP de Destino (Destination)</label>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">IP de Destino</label>
                             <input type="text" id="param-dst" placeholder="ex: 8.8.8.8"
                                 class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-forti-red transition">
                         </div>
 
                         <div>
-                            <label for="param-port" class="block text-xs font-medium text-slate-400 mb-1.5">Porta (Port)</label>
-                            <input type="text" id="param-port" placeholder="ex: 443"
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Porta de Origem</label>
+                            <input type="number" id="param-sport" min="1" max="65535" placeholder="ex: 54321"
                                 class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-forti-red transition">
                         </div>
 
                         <div>
-                            <label for="param-proto" class="block text-xs font-medium text-slate-400 mb-1.5">Protocolo</label>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Porta de Destino</label>
+                            <input type="number" id="param-dport" min="1" max="65535" placeholder="ex: 443"
+                                class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-forti-red transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Protocolo</label>
                             <select id="param-proto"
                                 class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm text-white focus:outline-none focus:border-forti-red transition">
                                 <option value="">Qualquer (não filtrar)</option>
-                                <option value="6">TCP (6)</option>
-                                <option value="17">UDP (17)</option>
-                                <option value="1">ICMP (1)</option>
+                                <option value="tcp">TCP (6)</option>
+                                <option value="udp">UDP (17)</option>
+                                <option value="icmp">ICMP (1)</option>
                             </select>
                         </div>
 
                         <div>
-                            <label for="param-iface" class="block text-xs font-medium text-slate-400 mb-1.5">Interface</label>
-                            <input type="text" id="param-iface" placeholder="ex: wan1, port1, any"
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Interface</label>
+                            <input type="text" id="param-iface" placeholder="ex: port1 ou wan1"
                                 class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-forti-red transition">
                         </div>
 
                         <div>
-                            <label for="param-vdom" class="block text-xs font-medium text-slate-400 mb-1.5">VDOM (Opcional)</label>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">VDOM (Opcional)</label>
                             <input type="text" id="param-vdom" placeholder="ex: root"
                                 class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-forti-red transition">
                         </div>
 
                         <div>
-                            <label for="param-count" class="block text-xs font-medium text-slate-400 mb-1.5">Qtd. Pacotes (Count)</label>
-                            <input type="number" id="param-count" min="1" placeholder="ex: 20"
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Qtd. Pacotes (Debug/Sniffer)</label>
+                            <input type="number" id="param-count" min="1" max="10000" placeholder="ex: 100"
                                 class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-forti-red transition">
-                        </div>
-
-                        <div>
-                            <label for="param-verbosity" class="block text-xs font-medium text-slate-400 mb-1.5">Verbosidade (Sniffer)</label>
-                            <select id="param-verbosity"
-                                class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm text-white focus:outline-none focus:border-forti-red transition">
-                                <option value="">Padrão (não especificar)</option>
-                                <option value="1">1 — Cabeçalho dos pacotes</option>
-                                <option value="4">4 — Cabeçalho + Interface (Recomendado)</option>
-                                <option value="6">6 — Cabeçalho + Interface + Payload</option>
-                            </select>
                         </div>
                     </div>
                 </div>
 
-                <!-- Estado Vazio (quando nenhum parâmetro está preenchido) -->
-                <div id="cli-empty-state" class="bg-noc-panel border border-dashed border-noc-border rounded-2xl p-10 text-center">
+                <!-- Estado Vazio -->
+                <div id="ts-empty-state" class="bg-noc-panel border border-dashed border-noc-border rounded-2xl p-10 text-center">
                     <div class="w-14 h-14 rounded-2xl bg-noc-card border border-noc-border flex items-center justify-center mx-auto mb-4 text-slate-500">
                         <i class="fa-solid fa-terminal text-2xl"></i>
                     </div>
                     <h3 class="text-base font-semibold text-white">Nenhum parâmetro preenchido</h3>
-                    <p class="text-sm text-slate-400 mt-1 max-w-md mx-auto">
-                        Informe ao menos um campo acima (como IP de origem, destino ou porta) para gerar os comandos CLI automaticamente.
-                    </p>
+                    <p class="text-sm text-slate-400 mt-1 max-w-md mx-auto">Preencha ao menos um campo acima para gerar automaticamente os comandos prontos para a CLI do FortiGate.</p>
                 </div>
 
-                <!-- Container dos Blocos de Saída CLI -->
-                <div id="cli-outputs-container" class="hidden space-y-5">
-                    <!-- Os blocos CLI serão renderizados dinamicamente aqui via JS -->
-                </div>
+                <!-- Blocos de Saída CLI -->
+                <div id="ts-outputs-container" class="hidden space-y-5"></div>
             </section>
 
             <!-- =====================================================
                  ABA 2: TROCA DE FIREWALL (MIGRAÇÃO .CONF)
                  ===================================================== -->
             <section id="tab-troca" class="tab-content hidden max-w-6xl mx-auto space-y-6 animate-fade-in">
-                <!-- Cabeçalho -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-noc-border">
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-sky-500 animate-pulse"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
                             <h2 class="text-xl sm:text-2xl font-bold text-white">Troca de Firewall (Migração .conf)</h2>
                         </div>
-                        <p class="text-sm text-slate-400 mt-1">Checklist guiado, parser de backup FortiGate, remapeamento seguro de interfaces e geração do novo <code class="font-mono text-slate-300">.conf</code>.</p>
+                        <p class="text-sm text-slate-400 mt-1">Anexe o backup em texto plano do firewall antigo, mapeie as interfaces e gere o novo <code class="font-mono text-slate-300">.conf</code> pronto para restore.</p>
                     </div>
-                    <div class="flex items-center gap-2.5">
-                        <button id="btn-load-sample-conf" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
-                            <i class="fa-solid fa-flask"></i>
-                            <span>Carregar Exemplo (FG-60F → FG-100F)</span>
+                    <button id="btn-load-sample-conf" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-xs sm:text-sm font-medium text-sky-300 transition flex items-center gap-2 shrink-0">
+                        <i class="fa-solid fa-flask"></i>
+                        <span>Carregar Exemplo (FG-60F → FG-100F)</span>
+                    </button>
+                </div>
+
+                <!-- Checklist Interativo em 3 Fases -->
+                <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 shadow-lg space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-sky-400"></i>
+                            Checklist Completo de Troca de FortiGate
+                        </h3>
+                        <span id="checklist-progress-text" class="text-xs font-mono text-sky-300">0 / 9 concluídos (0%)</span>
+                    </div>
+                    <div class="w-full h-2 bg-noc-bg rounded-full overflow-hidden border border-noc-border">
+                        <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 text-xs">
+                        <!-- Fase 1 -->
+                        <div class="bg-noc-bg/60 border border-noc-border rounded-xl p-3.5 space-y-2.5">
+                            <p class="font-semibold text-sky-300 uppercase tracking-wider text-[11px]">Fase 1 — Pré-Troca</p>
+                            <label class="flex items-start gap-2.5 cursor-pointer text-slate-300 hover:text-white">
+                                <input type="checkbox" class="mig-check mt-0.5 rounded accent-sky-500">
+                                <span>Exportar backup completo em <strong>texto plano</strong> (sem criptografia) do FW antigo.</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer text-slate-300 hover:text-white">
+                                <input type="checkbox" class="mig-check mt-0.5 rounded accent-sky-500">
+                                <span>Atualizar o novo FortiGate para a <strong>mesma versão de FortiOS</strong> do antigo.</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer text-slate-300 hover:text-white">
+                                <input type="checkbox" class="mig-check mt-0.5 rounded accent-sky-500">
+                                <span>Validar licenças (FortiGuard/FortiCare), cabeamento físico e IPs de gerência.</span>
+                            </label>
+                        </div>
+
+                        <!-- Fase 2 -->
+                        <div class="bg-noc-bg/60 border border-noc-border rounded-xl p-3.5 space-y-2.5">
+                            <p class="font-semibold text-amber-300 uppercase tracking-wider text-[11px]">Fase 2 — Conversão & Restore</p>
+                            <label class="flex items-start gap-2.5 cursor-pointer text-slate-300 hover:text-white">
+                                <input type="checkbox" class="mig-check mt-0.5 rounded accent-sky-500">
+                                <span>Anexar o <code class="font-mono">.conf</code> abaixo e mapear todas as interfaces físicas/switch.</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer text-slate-300 hover:text-white">
+                                <input type="checkbox" class="mig-check mt-0.5 rounded accent-sky-500">
+                                <span>Ajustar cabeçalho (<code class="font-mono">#config-version</code>), HA, Hostname e limpar UUIDs se necessário.</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer text-slate-300 hover:text-white">
+                                <input type="checkbox" class="mig-check mt-0.5 rounded accent-sky-500">
+                                <span>Restaurar o novo <code class="font-mono">.conf</code> no equipamento em bancada antes da janela.</span>
+                            </label>
+                        </div>
+
+                        <!-- Fase 3 -->
+                        <div class="bg-noc-bg/60 border border-noc-border rounded-xl p-3.5 space-y-2.5">
+                            <p class="font-semibold text-emerald-300 uppercase tracking-wider text-[11px]">Fase 3 — Pós-Restore & Virada</p>
+                            <label class="flex items-start gap-2.5 cursor-pointer text-slate-300 hover:text-white">
+                                <input type="checkbox" class="mig-check mt-0.5 rounded accent-sky-500">
+                                <span>Rodar <code class="font-mono">diagnose debug config-error-log read</code> para validar erros de sintaxe.</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer text-slate-300 hover:text-white">
+                                <input type="checkbox" class="mig-check mt-0.5 rounded accent-sky-500">
+                                <span>Conferir rotas, links SD-WAN, túneis VPN IPsec/SSL e certificados locais.</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer text-slate-300 hover:text-white">
+                                <input type="checkbox" class="mig-check mt-0.5 rounded accent-sky-500">
+                                <span>Validar navegação, NAT, DHCP e tabela ARP após virada dos cabos.</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload do Arquivo .conf -->
+                <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 shadow-lg space-y-4">
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                        <i class="fa-solid fa-file-arrow-up text-sky-400"></i>
+                        1. Anexar Backup (.conf) do Firewall Antigo
+                    </h3>
+
+                    <label for="conf-file-input" class="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed border-noc-border hover:border-sky-400/60 rounded-2xl bg-noc-bg/60 cursor-pointer transition">
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-sky-400 mb-2"></i>
+                        <p class="text-sm font-medium text-white">Clique para selecionar o arquivo <code class="font-mono text-sky-300">.conf</code></p>
+                        <p class="text-xs text-slate-400 mt-1">Processado 100% localmente no seu navegador (seus dados não saem da sua máquina).</p>
+                        <input id="conf-file-input" type="file" accept=".conf,.txt,.cfg" class="hidden">
+                    </label>
+
+                    <div id="conf-error-box" class="hidden p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span id="conf-error-msg"></span>
+                    </div>
+
+                    <!-- Resumo Extraído -->
+                    <div id="conf-parsed-summary" class="hidden space-y-3 pt-2">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="bg-noc-bg border border-noc-border rounded-xl p-3">
+                                <p class="text-[11px] uppercase text-slate-400">Modelo Origem</p>
+                                <p id="parsed-model" class="font-mono font-bold text-white text-sm mt-0.5">-</p>
+                            </div>
+                            <div class="bg-noc-bg border border-noc-border rounded-xl p-3">
+                                <p class="text-[11px] uppercase text-slate-400">FortiOS / Build</p>
+                                <p id="parsed-version" class="font-mono font-bold text-sky-300 text-sm mt-0.5">-</p>
+                            </div>
+                            <div class="bg-noc-bg border border-noc-border rounded-xl p-3">
+                                <p class="text-[11px] uppercase text-slate-400">Hostname</p>
+                                <p id="parsed-hostname" class="font-mono font-bold text-white text-sm mt-0.5">-</p>
+                            </div>
+                            <div class="bg-noc-bg border border-noc-border rounded-xl p-3">
+                                <p class="text-[11px] uppercase text-slate-400">Interfaces</p>
+                                <p id="parsed-iface-count" class="font-mono font-bold text-emerald-400 text-sm mt-0.5">0</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap" id="parsed-features"></div>
+                    </div>
+                </div>
+
+                <!-- Configuração do Novo Firewall e Mapeamento -->
+                <div id="mig-config-section" class="hidden bg-noc-panel border border-noc-border rounded-2xl p-5 shadow-lg space-y-5">
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                        <i class="fa-solid fa-diagram-project text-sky-400"></i>
+                        2. Dados do Novo Firewall & Mapeamento de Interfaces
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Modelo Destino (ex: FG100F)</label>
+                            <input type="text" id="mig-target-model" placeholder="ex: FG100F"
+                                class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white focus:outline-none focus:border-sky-400 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Versão FortiOS Destino</label>
+                            <input type="text" id="mig-target-version" placeholder="ex: 7.2.8"
+                                class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white focus:outline-none focus:border-sky-400 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Novo Hostname (Opcional)</label>
+                            <input type="text" id="mig-new-hostname" placeholder="Manter atual se vazio"
+                                class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white focus:outline-none focus:border-sky-400 transition">
+                        </div>
+                    </div>
+
+                    <div id="mig-firmware-warning" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span id="mig-firmware-warning-msg"></span>
+                    </div>
+
+                    <!-- Mapeamento de Interfaces -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Mapeamento de Interfaces (Substituição Segura em 2 Fases)</p>
+                            <button type="button" id="btn-add-extra-map" class="px-3 py-1.5 rounded-lg bg-noc-card hover:bg-slate-800 border border-noc-border text-xs font-medium text-sky-300 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Adicionar Mapeamento</span>
+                            </button>
+                        </div>
+                        <div id="iface-mapping-list" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Ajustes Adicionais -->
+                    <div class="pt-3 border-t border-noc-border space-y-3">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ajustes Adicionais no Arquivo</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-noc-bg/60 border border-noc-border cursor-pointer">
+                                <input type="checkbox" id="opt-clean-uuid" class="rounded accent-sky-500">
+                                <span>Limpar <code class="font-mono text-slate-300">set uuid</code> (evita conflitos em objetos/políticas)</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-noc-bg/60 border border-noc-border cursor-pointer">
+                                <input type="checkbox" id="opt-remove-ha" class="rounded accent-sky-500">
+                                <span>Remover bloco <code class="font-mono text-slate-300">config system ha</code> (subir standalone primeiro)</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-noc-bg/60 border border-noc-border cursor-pointer">
+                                <input type="checkbox" id="opt-replace-vswitch" class="rounded accent-sky-500">
+                                <span>Remover <code class="font-mono text-slate-300">config system virtual-switch</code> (ex: 60F → 100F)</span>
+                            </label>
+                            <div class="p-3 rounded-xl bg-noc-bg/60 border border-noc-border space-y-2">
+                                <label class="flex items-center gap-2.5 cursor-pointer">
+                                    <input type="checkbox" id="opt-override-mgmt" class="rounded accent-sky-500">
+                                    <span>Sobrescrever IP da interface <code class="font-mono text-slate-300">mgmt</code></span>
+                                </label>
+                                <input type="text" id="opt-mgmt-ip" placeholder="ex: 192.168.1.99 255.255.255.0"
+                                    class="w-full px-3 py-1.5 bg-noc-panel border border-noc-border rounded-lg font-mono text-xs text-white focus:outline-none focus:border-sky-400">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button type="button" id="btn-generate-conf" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 text-white text-sm font-semibold shadow-lg transition flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Gerar Novo Backup (.conf)</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- 1. CHECKLIST INTERATIVO EM 3 FASES -->
-                <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 shadow-lg space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                            <i class="fa-solid fa-list-check text-forti-orange"></i>
-                            Checklist de Troca de Firewall
-                        </h3>
-                        <div class="flex items-center gap-3">
-                            <span id="checklist-progress-text" class="text-xs font-mono text-slate-400">0 / 12 concluídos (0%)</span>
-                            <div class="w-32 h-2 bg-noc-bg rounded-full overflow-hidden border border-noc-border">
-                                <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-forti-red to-emerald-500 transition-all duration-300" style="width: 0%"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                        <!-- Fase 1 -->
-                        <div class="bg-noc-bg/70 border border-noc-border rounded-xl p-4 space-y-2.5">
-                            <p class="font-bold text-forti-orange uppercase tracking-wider text-[11px]">Fase 1 — Pré-Troca</p>
-                            <label class="flex items-start gap-2 cursor-pointer text-slate-300"><input type="checkbox" class="mig-check mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red"><span>Exportar backup <code class="font-mono">.conf</code> em texto plano (sem senha)</span></label>
-                            <label class="flex items-start gap-2 cursor-pointer text-slate-300"><input type="checkbox" class="mig-check mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red"><span>Validar versão exata do FortiOS no firewall antigo e novo</span></label>
-                            <label class="flex items-start gap-2 cursor-pointer text-slate-300"><input type="checkbox" class="mig-check mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red"><span>Registrar licenças, FortiGuard e certificados locais/CA</span></label>
-                            <label class="flex items-start gap-2 cursor-pointer text-slate-300"><input type="checkbox" class="mig-check mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red"><span>Mapear cabos físicos (WAN, LAN, DMZ, HA, FortiLink)</span></label>
-                        </div>
-                        <!-- Fase 2 -->
-                        <div class="bg-noc-bg/70 border border-noc-border rounded-xl p-4 space-y-2.5">
-                            <p class="font-bold text-sky-400 uppercase tracking-wider text-[11px]">Fase 2 — Conversão & Restore</p>
-                            <label class="flex items-start gap-2 cursor-pointer text-slate-300"><input type="checkbox" class="mig-check mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red"><span>Atualizar o novo FortiGate para o mesmo FortiOS</span></label>
-                            <label class="flex items-start gap-2 cursor-pointer text-slate-300"><input type="checkbox" class="mig-check mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red"><span>Converter interfaces e ajustar cabeçalho/HA/UUID</span></label>
-                            <label class="flex items-start gap-2 cursor-pointer text-slate-300"><input type="checkbox" class="mig-check mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red"><span>Restaurar o <code class="font-mono">.conf</code> convertido no novo firewall</span></label>
-                            <label class="flex items-start gap-2 cursor-pointer text-slate-300"><input type="checkbox" class="mig-check mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red"><span>Executar <code class="font-mono">diagnose debug config-error-log read</code></span></label>
-                        </div>
-                        <!-- Fase 3 -->
-                        <div class="bg-noc-bg/70 border border-noc-border rounded-xl p-4 space-y-2.5">
-                            <p class="font-bold text-emerald-400 uppercase tracking-wider text-[11px]">Fase 3 — Pós-Restore & Virada</p>
-                            <label class="flex items-start gap-2 cursor-pointer text-slate-300"><input type="checkbox" class="mig-check mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red"><span>Conectar cabeamento físico conforme mapa de portas</span></label>
-                            <label class="flex items-start gap-2 cursor-pointer text-slate-300"><input type="checkbox" class="mig-check mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red"><span>Validar ARP, rotas, SD-WAN e conectividade WAN</span></label>
-                            <label class="flex items-start gap-2 cursor-pointer text-slate-300"><input type="checkbox" class="mig-check mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red"><span>Testar túneis IPsec, SSL-VPN e autenticação LDAP/FSSO</span></label>
-                            <label class="flex items-start gap-2 cursor-pointer text-slate-300"><input type="checkbox" class="mig-check mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red"><span>Validar sincronismo HA (se aplicável) e salvar novo backup</span></label>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. UPLOAD DO BACKUP .CONF E PARSER -->
-                <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 shadow-lg space-y-5">
-                    <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                        <i class="fa-solid fa-file-arrow-up text-sky-400"></i>
-                        1. Anexar Backup do Firewall Antigo (.conf)
-                    </h3>
-
-                    <div id="conf-dropzone" class="border-2 border-dashed border-noc-border hover:border-sky-500/60 rounded-2xl p-6 text-center cursor-pointer transition bg-noc-bg/50">
-                        <input type="file" id="conf-file-input" accept=".conf,.txt" class="hidden">
-                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-sky-400 mb-2"></i>
-                        <p class="text-sm font-medium text-white">Clique para selecionar ou arraste o arquivo <code class="font-mono text-sky-300">.conf</code> aqui</p>
-                        <p class="text-xs text-slate-400 mt-1">Exporte o backup em texto plano (sem criptografia) pelo FortiGate antigo.</p>
-                    </div>
-
-                    <!-- Alerta de erro/criptografia -->
-                    <div id="conf-error-box" class="hidden p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2.5">
-                        <i class="fa-solid fa-triangle-exclamation text-red-400 text-base"></i>
-                        <span id="conf-error-msg"></span>
-                    </div>
-
-                    <!-- Resumo Detectado do Backup -->
-                    <div id="conf-parsed-summary" class="hidden space-y-4">
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                            <div class="p-3 rounded-xl bg-noc-bg border border-noc-border">
-                                <p class="text-[11px] text-slate-400 uppercase">Modelo Origem</p>
-                                <p id="parsed-model" class="text-sm font-mono font-bold text-white mt-0.5">-</p>
-                            </div>
-                            <div class="p-3 rounded-xl bg-noc-bg border border-noc-border">
-                                <p class="text-[11px] text-slate-400 uppercase">FortiOS / Build</p>
-                                <p id="parsed-version" class="text-sm font-mono font-bold text-sky-400 mt-0.5">-</p>
-                            </div>
-                            <div class="p-3 rounded-xl bg-noc-bg border border-noc-border">
-                                <p class="text-[11px] text-slate-400 uppercase">Hostname Atual</p>
-                                <p id="parsed-hostname" class="text-sm font-mono font-bold text-emerald-400 mt-0.5">-</p>
-                            </div>
-                            <div class="p-3 rounded-xl bg-noc-bg border border-noc-border">
-                                <p class="text-[11px] text-slate-400 uppercase">Interfaces Detectadas</p>
-                                <p id="parsed-iface-count" class="text-sm font-mono font-bold text-forti-orange mt-0.5">0</p>
-                            </div>
-                        </div>
-
-                        <!-- Recursos Detectados -->
-                        <div class="p-3.5 rounded-xl bg-noc-bg border border-noc-border">
-                            <p class="text-[11px] text-slate-400 uppercase mb-2">Recursos Detectados no Backup</p>
-                            <div id="parsed-features" class="flex flex-wrap gap-2"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. CONFIGURAÇÃO DO NOVO FIREWALL, MAPEAMENTO E AJUSTES -->
-                <div id="mig-config-section" class="hidden space-y-6">
-                    <!-- Dados do Novo Firewall -->
-                    <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 shadow-lg space-y-4">
-                        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                            <i class="fa-solid fa-server text-forti-orange"></i>
-                            2. Dados do Novo Firewall
-                        </h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Resultado da Conversão + Comandos Pós-Restore -->
+                <div id="mig-result-section" class="hidden space-y-5">
+                    <div class="bg-noc-panel border border-emerald-500/30 rounded-2xl overflow-hidden shadow-lg">
+                        <div class="px-5 py-3.5 bg-emerald-950/20 border-b border-noc-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Modelo Destino</label>
-                                <input type="text" id="mig-target-model" placeholder="ex: FG100F" class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white focus:outline-none focus:border-forti-orange">
+                                <h4 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    Backup Convertido Pronto para Restore
+                                </h4>
+                                <p id="mig-audit-summary" class="text-xs text-slate-400 mt-0.5"></p>
                             </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Versão FortiOS Destino</label>
-                                <input type="text" id="mig-target-version" placeholder="ex: 7.2.8" class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white focus:outline-none focus:border-forti-orange">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Novo Hostname (opcional)</label>
-                                <input type="text" id="mig-new-hostname" placeholder="Manter atual" class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white focus:outline-none focus:border-forti-orange">
-                            </div>
-                        </div>
-                        <div id="mig-firmware-warning" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
-                            <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
-                            <span id="mig-firmware-warning-msg"></span>
-                        </div>
-                    </div>
-
-                    <!-- Mapeamento de Interfaces -->
-                    <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 shadow-lg space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                                    <i class="fa-solid fa-ethernet text-sky-400"></i>
-                                    3. Mapeamento Seguro de Interfaces (Duas Fases)
-                                </h3>
-                                <p class="text-xs text-slate-400 mt-0.5">Evita colisões ao inverter portas (ex: <code class="font-mono">port1 ↔ port2</code>).</p>
-                            </div>
-                            <button id="btn-add-extra-map" class="px-3 py-1.5 rounded-lg bg-noc-card hover:bg-slate-800 border border-noc-border text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
-                                <i class="fa-solid fa-plus text-forti-orange"></i>
-                                <span>Adicionar Mapeamento Manual</span>
-                            </button>
-                        </div>
-
-                        <div id="iface-mapping-list" class="space-y-2.5"></div>
-                    </div>
-
-                    <!-- Ajustes Adicionais -->
-                    <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 shadow-lg space-y-4">
-                        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                            <i class="fa-solid fa-wrench text-emerald-400"></i>
-                            4. Ajustes Adicionais na Conversão
-                        </h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-noc-bg border border-noc-border cursor-pointer">
-                                <input type="checkbox" id="opt-remove-ha" class="mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red">
-                                <span><strong class="text-white block">Remover configuração de HA</strong><span class="text-slate-400">Remove o bloco <code class="font-mono">config system ha</code> para subir standalone primeiro.</span></span>
-                            </label>
-                            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-noc-bg border border-noc-border cursor-pointer">
-                                <input type="checkbox" id="opt-clean-uuid" checked class="mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red">
-                                <span><strong class="text-white block">Limpar <code class="font-mono">set uuid</code></strong><span class="text-slate-400">Remove UUIDs antigos para o novo FortiGate regenerar sem conflitos.</span></span>
-                            </label>
-                            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-noc-bg border border-noc-border cursor-pointer">
-                                <input type="checkbox" id="opt-replace-vswitch" class="mt-0.5 rounded bg-noc-panel border-noc-border text-forti-red">
-                                <span><strong class="text-white block">Remover bloco <code class="font-mono">virtual-switch</code></strong><span class="text-slate-400">Útil ao migrar de modelos com Hardware Switch (ex: 60F) para 100F+.</span></span>
-                            </label>
-                            <div class="p-3 rounded-xl bg-noc-bg border border-noc-border space-y-2">
-                                <label class="flex items-center gap-2 cursor-pointer">
-                                    <input type="checkbox" id="opt-override-mgmt" class="rounded bg-noc-panel border-noc-border text-forti-red">
-                                    <strong class="text-white">Sobrescrever IP da interface <code class="font-mono">mgmt</code></strong>
-                                </label>
-                                <input type="text" id="opt-mgmt-ip" placeholder="ex: 192.168.100.1 255.255.255.0" class="w-full px-3 py-1.5 bg-noc-panel border border-noc-border rounded-lg font-mono text-xs text-white focus:outline-none focus:border-forti-orange">
-                            </div>
-                        </div>
-
-                        <div class="pt-2 flex justify-end">
-                            <button id="btn-generate-conf" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-forti-red to-forti-orange hover:from-forti-redDark hover:to-orange-600 text-white text-sm font-semibold shadow-lg shadow-forti-red/20 transition flex items-center gap-2">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                <span>Gerar Backup .conf Convertido</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 4. RESULTADO, AUDITORIA, DOWNLOAD E CLI PÓS-RESTORE -->
-                    <div id="mig-result-section" class="hidden space-y-5">
-                        <div class="bg-noc-panel border border-emerald-500/30 rounded-2xl p-5 shadow-lg space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-3">
-                                <div>
-                                    <h3 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
-                                        <i class="fa-solid fa-circle-check"></i>
-                                        Backup Convertido com Sucesso
-                                    </h3>
-                                    <p id="mig-audit-summary" class="text-xs text-slate-400 mt-0.5"></p>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <button id="btn-copy-converted-conf" class="px-3.5 py-2 rounded-xl bg-noc-card hover:bg-slate-800 border border-noc-border text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
-                                        <i class="fa-regular fa-copy"></i>
-                                        <span>Copiar .conf</span>
-                                    </button>
-                                    <button id="btn-download-conf" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
-                                        <i class="fa-solid fa-download"></i>
-                                        <span>Baixar .conf Convertido</span>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="p-4 bg-noc-terminal rounded-xl border border-noc-border max-h-72 overflow-auto">
-                                <pre id="mig-output-preview" class="font-mono text-xs text-emerald-300 whitespace-pre"></pre>
-                            </div>
-                        </div>
-
-                        <!-- Comandos CLI Pós-Restore -->
-                        <div class="bg-noc-panel border border-noc-border rounded-2xl overflow-hidden shadow-lg">
-                            <div class="px-5 py-3.5 bg-noc-card/70 border-b border-noc-border flex items-center justify-between gap-3">
-                                <div class="flex items-center gap-2.5">
-                                    <i class="fa-solid fa-terminal text-forti-orange"></i>
-                                    <h4 class="text-sm font-bold text-white">Comandos CLI Pós-Restore (Validação)</h4>
-                                </div>
-                                <button id="btn-copy-post-cli" class="px-3 py-1.5 rounded-lg bg-noc-bg hover:bg-slate-800 border border-noc-border text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="btn-copy-conf" class="px-3 py-1.5 rounded-lg bg-noc-bg hover:bg-slate-800 border border-noc-border text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
                                     <i class="fa-regular fa-copy"></i>
-                                    <span>Copiar Comandos</span>
+                                    <span>Copiar</span>
+                                </button>
+                                <button type="button" id="btn-download-conf" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-download"></i>
+                                    <span>Baixar .conf</span>
                                 </button>
                             </div>
-                            <div class="p-4 bg-noc-terminal overflow-x-auto">
-                                <pre id="mig-post-cli" class="font-mono text-xs text-emerald-400 leading-relaxed whitespace-pre">diagnose debug config-error-log read
+                        </div>
+                        <div class="p-4 bg-noc-terminal max-h-80 overflow-auto">
+                            <pre id="mig-output-preview" class="font-mono text-xs text-emerald-400 leading-relaxed whitespace-pre"></pre>
+                        </div>
+                    </div>
+
+                    <div class="bg-noc-panel border border-noc-border rounded-2xl overflow-hidden shadow-lg">
+                        <div class="px-5 py-3.5 bg-noc-card/70 border-b border-noc-border flex items-center justify-between gap-2">
+                            <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-terminal text-forti-orange"></i>
+                                Comandos CLI de Auditoria Pós-Restore
+                            </h4>
+                            <button type="button" id="btn-copy-post-cli" class="px-3 py-1.5 rounded-lg bg-noc-bg hover:bg-slate-800 border border-noc-border text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Copiar Comandos</span>
+                            </button>
+                        </div>
+                        <div class="p-4 bg-noc-terminal overflow-x-auto">
+                            <pre id="mig-post-cli" class="font-mono text-xs text-emerald-400 leading-relaxed whitespace-pre">diagnose debug config-error-log read
 get system status
 get system interface physical
 get router info routing-table all
 diagnose sys sdwan health-check
-diagnose vpn ike gateway list
+get vpn ipsec tunnel summary
 get system ha status</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 ABA 3: PORTAS TCP/UDP & FERRAMENTAS DE REDE
+                 ===================================================== -->
+            <section id="tab-portas" class="tab-content hidden max-w-6xl mx-auto space-y-6 animate-fade-in">
+                <div class="pb-4 border-b border-noc-border">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">Portas TCP/UDP & Ferramentas de Rede</h2>
+                    </div>
+                    <p class="text-sm text-slate-400 mt-1">Verifique se portas TCP/UDP estão abertas no servidor, consulte registros DNS em tempo real e calcule sub-redes IPv4.</p>
+                </div>
+
+                <!-- 1. TESTE DE PORTAS TCP & UDP -->
+                <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 shadow-lg space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                                <i class="fa-solid fa-plug-circle-check text-cyan-400"></i>
+                                1. Teste de Portas TCP & UDP no Servidor
+                            </h3>
+                            <span id="pt-backend-badge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                                API /api/check-port
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-preset-ports="80, 443, 8080, 8443" data-preset-proto="tcp" class="btn-port-preset px-2.5 py-1 rounded-lg bg-noc-bg hover:bg-slate-800 border border-noc-border text-[11px] font-mono text-slate-300 transition">Web (80/443)</button>
+                            <button type="button" data-preset-ports="22, 3389, 445" data-preset-proto="tcp" class="btn-port-preset px-2.5 py-1 rounded-lg bg-noc-bg hover:bg-slate-800 border border-noc-border text-[11px] font-mono text-slate-300 transition">Admin (SSH/RDP)</button>
+                            <button type="button" data-preset-ports="53, 123, 161, 500, 4500" data-preset-proto="udp" class="btn-port-preset px-2.5 py-1 rounded-lg bg-noc-bg hover:bg-slate-800 border border-noc-border text-[11px] font-mono text-slate-300 transition">UDP (DNS/IPsec/SNMP)</button>
+                            <button type="button" data-preset-ports="389, 636, 1812, 1813" data-preset-proto="both" class="btn-port-preset px-2.5 py-1 rounded-lg bg-noc-bg hover:bg-slate-800 border border-noc-border text-[11px] font-mono text-slate-300 transition">Auth (LDAP/RADIUS)</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">IP Público ou Domínio do Servidor</label>
+                            <input type="text" id="pt-host" placeholder="ex: 200.10.20.30 ou meu-servidor.com.br"
+                                class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Porta(s) (separadas por vírgula)</label>
+                            <input type="text" id="pt-ports" placeholder="ex: 443 ou 22, 80, 443, 500"
+                                class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Protocolo</label>
+                            <select id="pt-proto"
+                                class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400 transition">
+                                <option value="tcp">TCP</option>
+                                <option value="udp">UDP</option>
+                                <option value="both">Ambos (TCP + UDP)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Timeout (ms)</label>
+                            <input type="number" id="pt-timeout" value="3000" min="500" max="6000" step="500"
+                                class="w-full px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white focus:outline-none focus:border-cyan-400 transition">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <button type="button" id="btn-toggle-vercel-api" class="text-xs text-cyan-400 hover:text-cyan-300 font-medium flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-server"></i>
+                            <span>Ver código do backend Vercel (<code class="font-mono">api/check-port.js</code>)</span>
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btn-pt-clear" class="px-3.5 py-2 rounded-xl bg-noc-card hover:bg-slate-800 border border-noc-border text-xs font-medium text-slate-300 transition">
+                                Limpar
+                            </button>
+                            <button type="button" id="btn-pt-run" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-sky-500 hover:from-cyan-700 hover:to-sky-600 text-white text-xs sm:text-sm font-semibold shadow-lg transition flex items-center gap-2">
+                                <i class="fa-solid fa-play"></i>
+                                <span>Verificar Portas no Servidor</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Alerta dinâmico (ex: IP privado ou API ainda não publicada) -->
+                    <div id="pt-info-alert" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-start gap-2">
+                            <i class="fa-solid fa-circle-info mt-0.5 shrink-0"></i>
+                            <span id="pt-info-alert-msg"></span>
+                        </div>
+                    </div>
+
+                    <!-- Painel Colapsável: Código do Backend Serverless para Vercel -->
+                    <div id="pt-vercel-api-panel" class="hidden border border-cyan-500/30 rounded-xl overflow-hidden bg-noc-bg/90">
+                        <div class="px-4 py-3 bg-cyan-950/30 border-b border-noc-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-bold text-cyan-300 flex items-center gap-2">
+                                    <i class="fa-solid fa-code"></i>
+                                    Backend Real TCP/UDP para Vercel — <code class="font-mono text-white">api/check-port.js</code>
+                                </p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">No seu repositório do GitHub, crie a pasta <code class="font-mono text-slate-200">api</code> e salve este arquivo como <code class="font-mono text-slate-200">api/check-port.js</code>. A Vercel ativa automaticamente (zero dependências).</p>
+                            </div>
+                            <button type="button" id="btn-copy-vercel-api" class="shrink-0 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-xs font-semibold text-white transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Copiar api/check-port.js</span>
+                            </button>
+                        </div>
+                        <div class="p-3 bg-noc-terminal max-h-64 overflow-auto">
+                            <pre id="pt-vercel-api-code" class="font-mono text-[11px] text-cyan-300 leading-relaxed whitespace-pre"></pre>
+                        </div>
+                    </div>
+
+                    <!-- Resultado do Teste de Portas -->
+                    <div id="pt-live-results" class="hidden border border-noc-border rounded-xl overflow-hidden bg-noc-bg/70">
+                        <div class="px-4 py-2.5 bg-noc-card/70 border-b border-noc-border flex flex-wrap items-center justify-between gap-2">
+                            <span id="pt-live-title" class="text-xs font-semibold uppercase tracking-wider text-cyan-300">Resultado da Verificação</span>
+                            <span id="pt-live-status" class="text-xs font-mono text-slate-400"></span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-noc-border text-slate-400 uppercase text-[11px]">
+                                        <th class="py-2.5 px-4">Servidor / IP</th>
+                                        <th class="py-2.5 px-4">Porta / Proto</th>
+                                        <th class="py-2.5 px-4">Status</th>
+                                        <th class="py-2.5 px-4">Latência</th>
+                                        <th class="py-2.5 px-4">Detalhe Técnico</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pt-live-tbody" class="divide-y divide-noc-border/60 font-mono"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Comandos Prontos para Teste Real TCP/UDP (FortiGate + PowerShell + Linux) -->
+                    <div id="pt-cli-outputs" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-4 pt-1"></div>
+                </div>
+
+                <!-- 2. CONSULTA DNS ONLINE (REAL VIA DoH) + 3. CALCULADORA DE SUB-REDE IPv4 -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Consulta DNS Online -->
+                    <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 shadow-lg space-y-4">
+                        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                            <i class="fa-solid fa-globe text-emerald-400"></i>
+                            2. Consulta DNS Online (Real via DoH)
+                        </h3>
+                        <p class="text-xs text-slate-400">Resolve registros DNS reais em tempo real (A, AAAA, MX, TXT, CNAME, NS) para validar propagação e IPs de destino.</p>
+
+                        <form id="dns-lookup-form" class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="dns-domain" required placeholder="ex: fortinet.com"
+                                class="flex-1 px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-emerald-400 transition">
+                            <select id="dns-type"
+                                class="sm:w-28 px-3 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white focus:outline-none focus:border-emerald-400 transition">
+                                <option value="A">A</option>
+                                <option value="AAAA">AAAA</option>
+                                <option value="MX">MX</option>
+                                <option value="TXT">TXT</option>
+                                <option value="CNAME">CNAME</option>
+                                <option value="NS">NS</option>
+                            </select>
+                            <button type="submit" id="btn-dns-run" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 shrink-0">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <span>Consultar</span>
+                            </button>
+                        </form>
+
+                        <div id="dns-result-box" class="hidden bg-noc-terminal border border-noc-border rounded-xl p-3.5 space-y-2 max-h-72 overflow-auto">
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-noc-border pb-2">
+                                <span id="dns-result-meta" class="font-mono"></span>
+                                <button type="button" id="btn-copy-dns" class="text-emerald-400 hover:text-emerald-300 font-medium">
+                                    <i class="fa-regular fa-copy mr-1"></i>Copiar
+                                </button>
+                            </div>
+                            <pre id="dns-result-pre" class="font-mono text-xs text-emerald-400 whitespace-pre-wrap leading-relaxed"></pre>
+                        </div>
+                    </div>
+
+                    <!-- Calculadora de Sub-rede IPv4 + Objeto FortiGate -->
+                    <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 shadow-lg space-y-4">
+                        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                            <i class="fa-solid fa-calculator text-forti-orange"></i>
+                            3. Calculadora de Sub-rede IPv4 + Objeto CLI
+                        </h3>
+                        <p class="text-xs text-slate-400">Calcule rede, máscara, wildcard, faixa de hosts e gere automaticamente o bloco <code class="font-mono text-slate-300">config firewall address</code>.</p>
+
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="subnet-input" placeholder="ex: 10.10.20.55/24"
+                                class="flex-1 px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-forti-orange transition">
+                            <input type="text" id="subnet-obj-name" placeholder="Nome objeto (opcional)"
+                                class="sm:w-44 px-3.5 py-2 bg-noc-bg border border-noc-border rounded-xl text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-forti-orange transition">
+                        </div>
+
+                        <div id="subnet-error" class="hidden text-xs text-red-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span id="subnet-error-msg"></span>
+                        </div>
+
+                        <div id="subnet-results" class="hidden space-y-3">
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                                <div class="bg-noc-bg border border-noc-border rounded-xl p-2.5">
+                                    <span class="text-[10px] uppercase text-slate-400 block">Rede / CIDR</span>
+                                    <span id="sub-network" class="font-mono font-bold text-white"></span>
+                                </div>
+                                <div class="bg-noc-bg border border-noc-border rounded-xl p-2.5">
+                                    <span class="text-[10px] uppercase text-slate-400 block">Máscara</span>
+                                    <span id="sub-mask" class="font-mono font-bold text-sky-300"></span>
+                                </div>
+                                <div class="bg-noc-bg border border-noc-border rounded-xl p-2.5">
+                                    <span class="text-[10px] uppercase text-slate-400 block">Wildcard</span>
+                                    <span id="sub-wildcard" class="font-mono font-bold text-slate-300"></span>
+                                </div>
+                                <div class="bg-noc-bg border border-noc-border rounded-xl p-2.5">
+                                    <span class="text-[10px] uppercase text-slate-400 block">Primeiro Host</span>
+                                    <span id="sub-first" class="font-mono font-bold text-emerald-400"></span>
+                                </div>
+                                <div class="bg-noc-bg border border-noc-border rounded-xl p-2.5">
+                                    <span class="text-[10px] uppercase text-slate-400 block">Último Host</span>
+                                    <span id="sub-last" class="font-mono font-bold text-emerald-400"></span>
+                                </div>
+                                <div class="bg-noc-bg border border-noc-border rounded-xl p-2.5">
+                                    <span class="text-[10px] uppercase text-slate-400 block">Broadcast / Hosts</span>
+                                    <span id="sub-broadcast" class="font-mono font-bold text-amber-300"></span>
+                                </div>
+                            </div>
+
+                            <div class="bg-noc-terminal border border-noc-border rounded-xl overflow-hidden">
+                                <div class="px-3.5 py-2 bg-noc-card/60 border-b border-noc-border flex items-center justify-between text-[11px]">
+                                    <span class="font-semibold text-slate-300">Objeto FortiGate CLI</span>
+                                    <button type="button" id="btn-copy-subnet-cli" class="text-forti-orange hover:text-orange-300 font-medium">
+                                        <i class="fa-regular fa-copy mr-1"></i>Copiar CLI
+                                    </button>
+                                </div>
+                                <pre id="sub-forti-cli" class="p-3 font-mono text-xs text-emerald-400 whitespace-pre overflow-x-auto"></pre>
                             </div>
                         </div>
                     </div>
@@ -801,22 +1048,30 @@ get system ha status</pre>
             </section>
 
             <!-- =====================================================
-                 ABAS FUTURAS (PLACEHOLDER "EM BREVE")
+                 ABA 4: SD-WAN (RESERVADA - EM BREVE)
                  ===================================================== -->
-            <section id="tab-placeholder" class="tab-content hidden max-w-3xl mx-auto py-12 animate-fade-in">
-                <div class="bg-noc-panel border border-noc-border rounded-2xl p-8 sm:p-12 text-center shadow-xl">
-                    <div class="w-16 h-16 rounded-2xl bg-forti-orange/10 border border-forti-orange/30 flex items-center justify-center mx-auto mb-5 text-forti-orange">
-                        <i id="placeholder-icon" class="fa-solid fa-network-wired text-2xl"></i>
+            <section id="tab-sdwan" class="tab-content hidden max-w-4xl mx-auto animate-fade-in">
+                <div class="bg-noc-panel border border-noc-border rounded-2xl p-10 text-center shadow-lg">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center mx-auto mb-4 text-slate-400">
+                        <i class="fa-solid fa-network-wired text-2xl"></i>
                     </div>
-                    <span class="inline-block px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold uppercase tracking-wider text-forti-orange mb-3">Em Desenvolvimento</span>
-                    <h2 id="placeholder-title" class="text-2xl font-bold text-white">Módulo SD-WAN</h2>
-                    <p id="placeholder-desc" class="text-slate-400 mt-2 max-w-md mx-auto text-sm">
-                        Este módulo está planejado para as próximas atualizações do FortiOps CLI, trazendo templates prontos e automação para sua operação.
-                    </p>
-                    <button onclick="switchTab('inicio')" class="mt-6 px-5 py-2.5 rounded-xl bg-noc-card hover:bg-slate-800 border border-noc-border text-sm font-medium text-white transition inline-flex items-center gap-2">
-                        <i class="fa-solid fa-arrow-left text-xs"></i>
-                        <span>Voltar para o Início</span>
-                    </button>
+                    <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700 mb-3">Em breve</span>
+                    <h2 class="text-xl font-bold text-white">Módulo SD-WAN</h2>
+                    <p class="text-sm text-slate-400 mt-2 max-w-md mx-auto">Este módulo está reservado e será construído conforme você definir os requisitos nas próximas etapas.</p>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 ABA 5: AUTENTICAÇÕES (RESERVADA - EM BREVE)
+                 ===================================================== -->
+            <section id="tab-autenticacoes" class="tab-content hidden max-w-4xl mx-auto animate-fade-in">
+                <div class="bg-noc-panel border border-noc-border rounded-2xl p-10 text-center shadow-lg">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center mx-auto mb-4 text-slate-400">
+                        <i class="fa-solid fa-key text-2xl"></i>
+                    </div>
+                    <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700 mb-3">Em breve</span>
+                    <h2 class="text-xl font-bold text-white">Módulo Autenticações</h2>
+                    <p class="text-sm text-slate-400 mt-2 max-w-md mx-auto">Este módulo está reservado e será construído conforme você definir os requisitos nas próximas etapas.</p>
                 </div>
             </section>
 
@@ -896,9 +1151,7 @@ get system ha status</pre>
                                         <th class="py-3 px-3 text-right">Ações</th>
                                     </tr>
                                 </thead>
-                                <tbody id="users-table-body" class="divide-y divide-noc-border/60 text-sm">
-                                    <!-- Renderizado dinamicamente -->
-                                </tbody>
+                                <tbody id="users-table-body" class="divide-y divide-noc-border/60 text-sm"></tbody>
                             </table>
                         </div>
                     </div>
@@ -909,7 +1162,7 @@ get system ha status</pre>
     </div>
 
     <!-- =========================================================
-         MODAL DE CONFIRMAÇÃO CUSTOMIZADO (SEM alert/confirm)
+         MODAL DE CONFIRMAÇÃO DE EXCLUSÃO
          ========================================================= -->
     <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-noc-panel border border-noc-border rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-fade-in">
@@ -932,7 +1185,7 @@ get system ha status</pre>
     </div>
 
     <!-- =========================================================
-         MODAL: ALTERAR MINHA SENHA (QUALQUER USUÁRIO)
+         MODAL: ALTERAR MINHA SENHA
          ========================================================= -->
     <div id="change-pwd-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-noc-panel border border-noc-border rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
@@ -993,7 +1246,7 @@ get system ha status</pre>
     </div>
 
     <!-- =========================================================
-         MODAL: REDEFINIR SENHA DE USUÁRIO (ADMINISTRADOR)
+         MODAL: REDEFINIR SENHA (ADMINISTRADOR)
          ========================================================= -->
     <div id="reset-pwd-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-noc-panel border border-noc-border rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
@@ -1042,50 +1295,40 @@ get system ha status</pre>
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- =========================================================
-         LÓGICA DA APLICAÇÃO + FIREBASE / FIRESTORE + MODO LOCAL
+         LÓGICA COMPLETA DA APLICAÇÃO
          ========================================================= -->
     <script>
         // =====================================================
-        // CONFIGURAÇÃO DO FIREBASE E ESTADO GLOBAL
+        // CONFIGURAÇÃO OPCIONAL DO FIREBASE (NUVEM)
         // =====================================================
+        // Se quiser sincronizar usuários entre vários computadores na Vercel,
+        // cole abaixo as chaves Web do seu projeto Firebase (Firestore + Auth Anônimo).
+        // Se deixar como null, funciona perfeitamente com salvamento local no navegador.
+        const CUSTOM_FIREBASE_CONFIG = null;
+
+        const STORAGE_KEY_USERS = 'fortiops_cli_users_v1';
         const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'fortiops-cli-default';
         const initialAuthToken = typeof __initial_auth_token !== 'undefined' && __initial_auth_token ? __initial_auth_token : null;
-        const LOCAL_STORAGE_KEY = 'fortiops_cli_local_users_v1';
 
-        function getSafeFirebaseConfig() {
-            try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) return null;
-                const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-                if (!parsed || !parsed.apiKey || !parsed.projectId) return null;
-                return parsed;
-            } catch (e) {
-                console.warn('Configuração do banco inválida ou ausente:', e);
-                return null;
-            }
-        }
-
-        const firebaseConfig = getSafeFirebaseConfig();
-
+        // Estado Global
+        let isCloudMode = false;
+        let appInitialized = false;
         let db = null;
-        let auth = null;
         let fs = null;
         let firebaseUser = null;
         let usersCollectionRef = null;
-        let isCloudMode = false;
-        let appInitialized = false;
-
         let allUsers = [];
         let currentUser = null;
         let pendingDeleteUserId = null;
         let pendingResetUserId = null;
 
-        // Estado da aba Troca de Firewall
+        // Estado da Aba Troca de Firewall
         let loadedConfRaw = '';
         let loadedConfMeta = null;
         let convertedConfOutput = '';
 
         // =====================================================
-        // UTILITÁRIOS (TOAST, CLIPBOARD, ESCAPE HTML)
+        // UTILITÁRIOS GERAIS
         // =====================================================
         function escapeHtml(str) {
             return String(str ?? '')
@@ -1099,67 +1342,58 @@ get system ha status</pre>
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             if (!container) return;
-
-            const colors = {
-                success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
-                error: 'bg-red-950/95 border-red-500/40 text-red-200',
-                info: 'bg-sky-950/95 border-sky-500/40 text-sky-200'
-            };
-            const icons = {
-                success: 'fa-circle-check text-emerald-400',
-                error: 'fa-triangle-exclamation text-red-400',
-                info: 'fa-circle-info text-sky-400'
-            };
-
             const toast = document.createElement('div');
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium animate-fade-in max-w-sm ${colors[type] || colors.info}`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            const styles = type === 'error'
+                ? 'bg-red-950/95 border-red-500/40 text-red-200'
+                : 'bg-noc-panel/95 border-emerald-500/40 text-emerald-200';
+            const icon = type === 'error'
+                ? 'fa-circle-exclamation text-red-400'
+                : 'fa-circle-check text-emerald-400';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium animate-fade-in ${styles}`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
 
             setTimeout(() => {
                 toast.style.opacity = '0';
-                toast.style.transform = 'translateY(6px)';
-                toast.style.transition = 'all 0.25s ease';
+                toast.style.transition = 'opacity 0.25s ease';
                 setTimeout(() => toast.remove(), 260);
-            }, 3400);
+            }, 3000);
         }
 
         function copyTextToClipboard(text, successMsg = 'Comando copiado para a área de transferência!') {
             if (!text) return;
             try {
-                const textarea = document.createElement('textarea');
-                textarea.value = text;
-                textarea.style.position = 'fixed';
-                textarea.style.top = '-9999px';
-                textarea.style.left = '-9999px';
-                document.body.appendChild(textarea);
-                textarea.focus();
-                textarea.select();
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
                 const ok = document.execCommand('copy');
-                document.body.removeChild(textarea);
+                document.body.removeChild(ta);
                 if (ok) {
                     showToast(successMsg, 'success');
-                } else {
-                    showToast('Não foi possível copiar automaticamente.', 'error');
+                    return;
                 }
             } catch (err) {
-                console.error('Erro ao copiar:', err);
-                showToast('Erro ao copiar para a área de transferência.', 'error');
+                console.warn('Falha no execCommand copy:', err);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast(successMsg, 'success'))
+                    .catch(() => showToast('Não foi possível copiar automaticamente.', 'error'));
+            } else {
+                showToast('Não foi possível copiar automaticamente.', 'error');
             }
         }
 
-        function getInitials(name) {
-            const parts = String(name || 'AD').trim().split(/\s+/).filter(Boolean);
-            if (parts.length === 0) return 'AD';
-            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-        }
-
         // =====================================================
-        // PERSISTÊNCIA LOCAL (CONTINGÊNCIA / MODO OFFLINE)
+        // PERSISTÊNCIA LOCAL E CONTINGÊNCIA
         // =====================================================
-        function loadLocalUsers() {
-            const defaultUsers = [{
+        function createDefaultUsers() {
+            return [{
                 id: 'local-admin-1',
                 name: 'Administrador Padrão',
                 username: 'admin',
@@ -1168,26 +1402,42 @@ get system ha status</pre>
                 active: true,
                 createdAt: Date.now()
             }];
-
-            try {
-                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-                if (!raw) {
-                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(defaultUsers));
-                    return defaultUsers;
-                }
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-            } catch (e) {
-                console.warn('localStorage indisponível, usando memória local:', e);
-            }
-            return defaultUsers;
         }
 
-        function saveLocalUsers() {
+        function loadLocalUsers() {
             try {
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allUsers));
+                const raw = localStorage.getItem(STORAGE_KEY_USERS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
             } catch (e) {
-                console.warn('Não foi possível persistir no localStorage:', e);
+                console.warn('localStorage indisponível, usando memória:', e);
+            }
+            const defaults = createDefaultUsers();
+            saveLocalUsers(defaults);
+            return defaults;
+        }
+
+        function saveLocalUsers(usersList) {
+            try {
+                localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(usersList));
+            } catch (e) {
+                console.warn('Não foi possível salvar no localStorage:', e);
+            }
+        }
+
+        function getSafeFirebaseConfig() {
+            if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.projectId) {
+                return CUSTOM_FIREBASE_CONFIG;
+            }
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) return null;
+                const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+                if (!parsed || !parsed.apiKey || !parsed.projectId) return null;
+                return parsed;
+            } catch (e) {
+                return null;
             }
         }
 
@@ -1199,7 +1449,7 @@ get system ha status</pre>
                 badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Nuvem Sincronizada';
             } else {
                 badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/30';
-                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Modo Local';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Modo Local Ativo';
             }
         }
 
@@ -1227,154 +1477,128 @@ get system ha status</pre>
             finishLoadingToLogin();
         }
 
-        // =====================================================
-        // INICIALIZAÇÃO DO FIREBASE (COM FALLBACK AUTOMÁTICO)
-        // =====================================================
+        // Inicialização do Firebase (se configurado) com timeout de segurança
         async function initFirebase() {
+            const firebaseConfig = getSafeFirebaseConfig();
             if (!firebaseConfig) {
                 initStandaloneFallback();
                 return;
             }
 
-            const fallbackTimer = setTimeout(() => {
+            const safetyTimer = setTimeout(() => {
                 if (!appInitialized) {
-                    console.warn('Tempo limite de conexão excedido. Ativando modo local.');
+                    console.warn('Timeout na conexão com nuvem. Ativando modo local.');
                     initStandaloneFallback();
-                    showToast('Conexão com a nuvem indisponível. Modo local ativado (admin / admin123).', 'info');
                 }
-            }, 5000);
+            }, 4500);
 
             try {
-                const [appMod, authMod, firestoreMod] = await Promise.all([
-                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
-                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
-                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
-                ]);
-                fs = firestoreMod;
+                const appMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+                const authMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+                const fsMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
 
                 const app = appMod.initializeApp(firebaseConfig);
-                auth = authMod.getAuth(app);
-                db = fs.getFirestore(app);
+                const auth = authMod.getAuth(app);
+                db = fsMod.getFirestore(app);
+                fs = fsMod;
 
                 if (initialAuthToken) {
                     try {
-                        const cred = await authMod.signInWithCustomToken(auth, initialAuthToken);
-                        firebaseUser = cred.user;
+                        await authMod.signInWithCustomToken(auth, initialAuthToken);
                     } catch (tokenErr) {
-                        console.warn('Token customizado falhou, tentando acesso anônimo:', tokenErr);
-                        const cred = await authMod.signInAnonymously(auth);
-                        firebaseUser = cred.user;
+                        await authMod.signInAnonymously(auth);
                     }
                 } else {
-                    const cred = await authMod.signInAnonymously(auth);
-                    firebaseUser = cred.user;
+                    await authMod.signInAnonymously(auth);
                 }
 
-                isCloudMode = true;
+                firebaseUser = auth.currentUser;
                 usersCollectionRef = fs.collection(db, 'artifacts', appId, 'public', 'data', 'fortiops_users');
 
-                let seededDefaultAdmin = false;
-
                 fs.onSnapshot(usersCollectionRef, async (snapshot) => {
-                    clearTimeout(fallbackTimer);
-                    const fetched = [];
-                    snapshot.forEach((docSnap) => {
-                        fetched.push({ id: docSnap.id, ...docSnap.data() });
-                    });
+                    clearTimeout(safetyTimer);
+                    isCloudMode = true;
+                    const list = [];
+                    snapshot.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
 
-                    if (fetched.length === 0 && !seededDefaultAdmin) {
-                        seededDefaultAdmin = true;
-                        try {
-                            await fs.addDoc(usersCollectionRef, {
-                                name: 'Administrador Padrão',
-                                username: 'admin',
-                                password: 'admin123',
-                                role: 'Administrador',
-                                active: true,
-                                createdAt: Date.now()
-                            });
-                            return;
-                        } catch (seedErr) {
-                            console.error('Erro ao criar admin padrão:', seedErr);
-                        }
+                    if (list.length === 0) {
+                        await fs.addDoc(usersCollectionRef, {
+                            name: 'Administrador Padrão',
+                            username: 'admin',
+                            password: 'admin123',
+                            role: 'Administrador',
+                            active: true,
+                            createdAt: Date.now()
+                        });
+                        return;
                     }
 
-                    allUsers = fetched.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-                    updateDefaultAdminHint();
-
+                    allUsers = list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
                     if (currentUser) {
-                        const stillExists = allUsers.find(u => u.id === currentUser.id);
-                        if (!stillExists || stillExists.active === false) {
-                            logoutUser('Sua conta foi desativada ou removida.');
-                            return;
-                        }
-                        currentUser = stillExists;
-                        syncUserUI();
-                        renderUsersTable();
+                        const updatedSelf = allUsers.find(u => u.id === currentUser.id);
+                        if (updatedSelf) currentUser = updatedSelf;
                     }
-
+                    updateDefaultAdminHint();
+                    renderUsersTable();
                     finishLoadingToLogin();
-                }, (error) => {
-                    clearTimeout(fallbackTimer);
-                    console.error('Erro no snapshot de usuários:', error);
+                }, (err) => {
+                    clearTimeout(safetyTimer);
+                    console.warn('Erro no Firestore, ativando modo local:', err);
                     initStandaloneFallback();
-                    showToast('Sem conexão com o servidor. Usando modo local (admin / admin123).', 'info');
                 });
-
             } catch (err) {
-                clearTimeout(fallbackTimer);
-                console.error('Erro na inicialização:', err);
+                clearTimeout(safetyTimer);
+                console.warn('Falha ao carregar módulos na nuvem, ativando modo local:', err);
                 initStandaloneFallback();
             }
         }
 
         // =====================================================
-        // AUTENTICAÇÃO E SESSÃO DO PAINEL
+        // LOGIN, LOGOUT E NAVEGAÇÃO
         // =====================================================
-        function syncUserUI() {
-            if (!currentUser) return;
-            const isAdmin = currentUser.role === 'Administrador';
-
-            document.getElementById('sidebar-user-avatar').textContent = getInitials(currentUser.name);
-            document.getElementById('sidebar-user-name').textContent = currentUser.name;
-            document.getElementById('sidebar-user-role').textContent = currentUser.role;
-
-            document.getElementById('home-user-name').textContent = currentUser.name;
-            document.getElementById('home-user-role-badge').textContent = currentUser.role;
-
-            document.getElementById('admin-nav-section')?.classList.toggle('hidden', !isAdmin);
-            document.getElementById('home-card-usuarios')?.classList.toggle('hidden', !isAdmin);
-            updateConnectionBadge();
-        }
-
-        function enterApp() {
+        function enterApp(user) {
+            currentUser = user;
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
-            syncUserUI();
+
+            const initials = (user.name || user.username || 'US')
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(s => s[0]?.toUpperCase() || '')
+                .join('') || 'US';
+
+            document.getElementById('sidebar-user-avatar').textContent = initials;
+            document.getElementById('sidebar-user-name').textContent = user.name || user.username;
+            document.getElementById('sidebar-user-role').textContent = user.role || 'Analista';
+            document.getElementById('home-user-name').textContent = user.name || user.username;
+            document.getElementById('home-user-role-badge').textContent = user.role || 'Analista';
+
+            const isAdmin = user.role === 'Administrador';
+            document.getElementById('admin-nav-section').classList.toggle('hidden', !isAdmin);
+            document.getElementById('home-card-usuarios').classList.toggle('hidden', !isAdmin);
+
+            updateConnectionBadge();
             renderUsersTable();
             switchTab('inicio');
         }
 
-        function logoutUser(reason = '') {
+        function logoutApp() {
             currentUser = null;
             document.getElementById('app-screen').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
-            document.getElementById('login-password').value = '';
-            closeMobileSidebar();
-            if (reason) showToast(reason, 'info');
-        }
-
-        // =====================================================
-        // NAVEGAÇÃO ENTRE ABAS E SIDEBAR MOBILE
-        // =====================================================
-        function closeMobileSidebar() {
-            document.getElementById('sidebar')?.classList.add('-translate-x-full');
-            document.getElementById('sidebar-backdrop')?.classList.add('hidden');
+            document.getElementById('login-form').reset();
+            document.getElementById('login-error').classList.add('hidden');
+            updateDefaultAdminHint();
         }
 
         function openMobileSidebar() {
-            document.getElementById('sidebar')?.classList.remove('-translate-x-full');
-            document.getElementById('sidebar-backdrop')?.classList.remove('hidden');
+            document.getElementById('sidebar').classList.remove('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.remove('hidden');
+        }
+
+        function closeMobileSidebar() {
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.add('hidden');
         }
 
         window.switchTab = function(tabName) {
@@ -1384,29 +1608,8 @@ get system ha status</pre>
             }
 
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-
-            const placeholderMeta = {
-                sdwan: {
-                    icon: 'fa-solid fa-network-wired text-2xl',
-                    title: 'Módulo SD-WAN',
-                    desc: 'Templates de Performance SLA, regras SD-WAN, membros de zona e comandos de diagnóstico health-check em desenvolvimento.'
-                },
-                autenticacoes: {
-                    icon: 'fa-solid fa-key text-2xl',
-                    title: 'Módulo Autenticações',
-                    desc: 'Automação de testes LDAP, RADIUS, FSSO, SSL-VPN e SAML com debugs direcionados para autenticação em desenvolvimento.'
-                }
-            };
-
-            if (placeholderMeta[tabName]) {
-                document.getElementById('placeholder-icon').className = placeholderMeta[tabName].icon;
-                document.getElementById('placeholder-title').textContent = placeholderMeta[tabName].title;
-                document.getElementById('placeholder-desc').textContent = placeholderMeta[tabName].desc;
-                document.getElementById('tab-placeholder').classList.remove('hidden');
-            } else {
-                const target = document.getElementById(`tab-${tabName}`);
-                if (target) target.classList.remove('hidden');
-            }
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 const isActive = btn.dataset.tab === tabName;
@@ -1421,128 +1624,110 @@ get system ha status</pre>
         };
 
         // =====================================================
-        // ABA 1: GERADOR DINÂMICO DE CLI (TROUBLESHOOTING)
+        // ABA 1: GERADOR CLI DE TESTES & TROUBLESHOOTING
         // =====================================================
-        function getTroubleshootingParams() {
-            return {
-                src: document.getElementById('param-src').value.trim(),
-                dst: document.getElementById('param-dst').value.trim(),
-                port: document.getElementById('param-port').value.trim(),
-                proto: document.getElementById('param-proto').value.trim(),
-                iface: document.getElementById('param-iface').value.trim(),
-                vdom: document.getElementById('param-vdom').value.trim(),
-                count: document.getElementById('param-count').value.trim(),
-                verbosity: document.getElementById('param-verbosity').value.trim()
+        function buildTroubleshootingBlocks() {
+            const p = {
+                src: document.getElementById('param-src')?.value.trim() || '',
+                dst: document.getElementById('param-dst')?.value.trim() || '',
+                sport: document.getElementById('param-sport')?.value.trim() || '',
+                dport: document.getElementById('param-dport')?.value.trim() || '',
+                proto: document.getElementById('param-proto')?.value.trim() || '',
+                iface: document.getElementById('param-iface')?.value.trim() || '',
+                vdom: document.getElementById('param-vdom')?.value.trim() || '',
+                count: document.getElementById('param-count')?.value.trim() || ''
             };
-        }
 
-        function buildCliBlocks(p) {
-            const hasAny = Object.values(p).some(v => v !== '');
-            if (!hasAny) return [];
+            if (!Object.values(p).some(v => v !== '')) return [];
 
             const vdomPrefix = p.vdom ? `config vdom\nedit ${p.vdom}\n` : '';
             const blocks = [];
 
-            // 1. PACKET SNIFFER
-            const sniffParts = [];
-            if (p.src) sniffParts.push(`src host ${p.src}`);
-            if (p.dst) sniffParts.push(`dst host ${p.dst}`);
-            if (p.proto === '6') sniffParts.push('tcp');
-            else if (p.proto === '17') sniffParts.push('udp');
-            else if (p.proto === '1') sniffParts.push('icmp');
-            if (p.port) sniffParts.push(`port ${p.port}`);
+            // 1. Packet Sniffer
+            const snifferFilters = [];
+            if (p.src) snifferFilters.push(`src host ${p.src}`);
+            if (p.dst) snifferFilters.push(`dst host ${p.dst}`);
+            if (p.proto) snifferFilters.push(p.proto);
+            if (p.sport) snifferFilters.push(`src port ${p.sport}`);
+            if (p.dport) snifferFilters.push(`dst port ${p.dport}`);
 
-            if (sniffParts.length > 0 || p.iface || p.verbosity || p.count) {
-                const ifaceArg = p.iface || 'any';
-                const filterArg = `'${sniffParts.join(' and ')}'`;
-                let cmd = `diagnose sniffer packet ${ifaceArg} ${filterArg}`;
-                if (p.verbosity) {
-                    cmd += ` ${p.verbosity}`;
-                    if (p.count) cmd += ` ${p.count}`;
-                } else if (p.count) {
-                    cmd += ` 4 ${p.count}`;
-                }
-                blocks.push({
-                    title: 'Packet Sniffer (Captura de Pacotes)',
-                    icon: 'fa-wave-square text-sky-400',
-                    code: vdomPrefix + cmd
-                });
-            }
+            const ifaceArg = p.iface || 'any';
+            const filterExpr = snifferFilters.length > 0 ? `'${snifferFilters.join(' and ')}'` : `'none'`;
+            const countArg = p.count ? ` ${p.count}` : ' 0';
+            blocks.push({
+                title: 'Packet Sniffer (Captura em Tempo Real)',
+                icon: 'fa-magnifying-glass-chart text-sky-400',
+                code: `${vdomPrefix}diagnose sniffer packet ${ifaceArg} ${filterExpr} 4${countArg} l`
+            });
 
-            // 2. DEBUG FLOW
-            const flowFilters = [];
-            if (p.src) flowFilters.push(`diagnose debug flow filter saddr ${p.src}`);
-            if (p.dst) flowFilters.push(`diagnose debug flow filter daddr ${p.dst}`);
-            if (p.port) flowFilters.push(`diagnose debug flow filter port ${p.port}`);
-            if (p.proto) flowFilters.push(`diagnose debug flow filter proto ${p.proto}`);
+            // 2. Debug Flow
+            const protoMap = { icmp: 1, tcp: 6, udp: 17 };
+            const flowLines = ['diagnose debug reset', 'diagnose debug flow filter clear'];
+            if (p.src) flowLines.push(`diagnose debug flow filter saddr ${p.src}`);
+            if (p.dst) flowLines.push(`diagnose debug flow filter daddr ${p.dst}`);
+            if (p.sport) flowLines.push(`diagnose debug flow filter sport ${p.sport}`);
+            if (p.dport) flowLines.push(`diagnose debug flow filter dport ${p.dport}`);
+            if (p.proto && protoMap[p.proto]) flowLines.push(`diagnose debug flow filter proto ${protoMap[p.proto]}`);
+            flowLines.push('diagnose debug flow show function-name enable');
+            flowLines.push('diagnose debug console timestamp enable');
+            flowLines.push(`diagnose debug flow trace start ${p.count || '100'}`);
+            flowLines.push('diagnose debug enable');
 
-            if (flowFilters.length > 0 || p.count) {
-                const flowLines = [
-                    'diagnose debug reset',
-                    'diagnose debug flow filter clear',
-                    ...flowFilters,
-                    'diagnose debug flow show function-name enable',
-                    'diagnose debug flow show iprope enable',
-                    'diagnose debug console timestamp enable',
-                    `diagnose debug flow trace start ${p.count || '100'}`,
-                    'diagnose debug enable'
-                ];
-                blocks.push({
-                    title: 'Debug Flow (Rastreamento de Fluxo)',
-                    icon: 'fa-diagram-project text-forti-orange',
-                    code: vdomPrefix + flowLines.join('\n'),
-                    stopCode: 'diagnose debug flow trace stop\ndiagnose debug disable\ndiagnose debug reset'
-                });
-            }
+            blocks.push({
+                title: 'Debug Flow (Rastreamento de Pacotes)',
+                icon: 'fa-bug text-forti-orange',
+                code: vdomPrefix + flowLines.join('\n'),
+                stopCode: 'diagnose debug disable\ndiagnose debug flow trace stop\ndiagnose debug reset'
+            });
 
-            // 3. TABELA DE SESSÕES
-            const sessFilters = [];
-            if (p.src) sessFilters.push(`diagnose sys session filter src ${p.src}`);
-            if (p.dst) sessFilters.push(`diagnose sys session filter dst ${p.dst}`);
-            if (p.port) sessFilters.push(`diagnose sys session filter dport ${p.port}`);
-            if (p.proto) sessFilters.push(`diagnose sys session filter proto ${p.proto}`);
+            // 3. Tabela de Sessões
+            const sessLines = ['diagnose sys session filter clear'];
+            if (p.src) sessLines.push(`diagnose sys session filter src ${p.src}`);
+            if (p.dst) sessLines.push(`diagnose sys session filter dst ${p.dst}`);
+            if (p.sport) sessLines.push(`diagnose sys session filter sport ${p.sport}`);
+            if (p.dport) sessLines.push(`diagnose sys session filter dport ${p.dport}`);
+            if (p.proto && protoMap[p.proto]) sessLines.push(`diagnose sys session filter proto ${protoMap[p.proto]}`);
+            sessLines.push('diagnose sys session list');
 
-            if (sessFilters.length > 0) {
-                const sessLines = [
-                    'diagnose sys session filter clear',
-                    ...sessFilters,
-                    'diagnose sys session list'
-                ];
-                blocks.push({
-                    title: 'Tabela de Sessões (Session Table)',
-                    icon: 'fa-table-list text-purple-400',
-                    code: vdomPrefix + sessLines.join('\n'),
-                    extraLabel: 'Limpar Sessões Filtradas',
-                    extraCode: vdomPrefix + ['diagnose sys session filter clear', ...sessFilters, 'diagnose sys session clear'].join('\n')
-                });
-            }
+            blocks.push({
+                title: 'Tabela de Sessões (Verificar / Limpar)',
+                icon: 'fa-table-list text-purple-400',
+                code: vdomPrefix + sessLines.join('\n'),
+                extraTitle: 'Limpar Sessões Filtradas (Cuidado em Produção)',
+                extraCode: vdomPrefix + sessLines.slice(0, -1).concat(['diagnose sys session clear']).join('\n')
+            });
 
-            // 4. PING & TRACEROUTE
+            // 4. Ping com Source / Options (somente se destino preenchido)
             if (p.dst) {
                 const pingLines = [];
                 if (p.src) pingLines.push(`execute ping-options source ${p.src}`);
+                if (p.iface) pingLines.push(`execute ping-options interface ${p.iface}`);
                 if (p.count) pingLines.push(`execute ping-options repeat-count ${p.count}`);
                 pingLines.push(`execute ping ${p.dst}`);
-                pingLines.push('');
-                if (p.src) pingLines.push(`execute traceroute-options source ${p.src}`);
-                pingLines.push(`execute traceroute ${p.dst}`);
 
                 blocks.push({
-                    title: 'Ping & Traceroute',
+                    title: 'Ping (com Ping-Options / Source)',
                     icon: 'fa-satellite-dish text-emerald-400',
                     code: vdomPrefix + pingLines.join('\n')
                 });
-            }
 
-            // 5. CONSULTA DE ROTA
-            if (p.dst || p.src) {
-                const routeLines = [];
-                if (p.dst) routeLines.push(`get router info routing-table details ${p.dst}`);
-                if (p.src) routeLines.push(`get router info routing-table details ${p.src}`);
+                // 5. Traceroute / Tracert com Source / Options
+                const traceLines = [];
+                if (p.src) traceLines.push(`execute traceroute-options source ${p.src}`);
+                if (p.iface) traceLines.push(`execute traceroute-options device ${p.iface}`);
+                traceLines.push(`execute traceroute ${p.dst}`);
+
                 blocks.push({
-                    title: 'Consulta de Rota (Routing Table)',
+                    title: 'Traceroute / Tracert (com Source)',
+                    icon: 'fa-diagram-next text-cyan-400',
+                    code: vdomPrefix + traceLines.join('\n')
+                });
+
+                // 6. Consulta de Rota
+                blocks.push({
+                    title: 'Consulta de Tabela de Rotas',
                     icon: 'fa-route text-amber-400',
-                    code: vdomPrefix + routeLines.join('\n')
+                    code: `${vdomPrefix}get router info routing-table details ${p.dst}`
                 });
             }
 
@@ -1550,32 +1735,31 @@ get system ha status</pre>
         }
 
         function renderTroubleshootingOutputs() {
-            const params = getTroubleshootingParams();
-            const blocks = buildCliBlocks(params);
-            const emptyState = document.getElementById('cli-empty-state');
-            const container = document.getElementById('cli-outputs-container');
-            const copyAllBtn = document.getElementById('btn-copy-all');
+            const blocks = buildTroubleshootingBlocks();
+            const emptyEl = document.getElementById('ts-empty-state');
+            const container = document.getElementById('ts-outputs-container');
+            const copyAllBtn = document.getElementById('btn-copy-all-cli');
 
             if (blocks.length === 0) {
-                emptyState.classList.remove('hidden');
+                emptyEl.classList.remove('hidden');
                 container.classList.add('hidden');
                 container.innerHTML = '';
                 copyAllBtn.disabled = true;
                 return;
             }
 
-            emptyState.classList.add('hidden');
+            emptyEl.classList.add('hidden');
             container.classList.remove('hidden');
             copyAllBtn.disabled = false;
 
             container.innerHTML = blocks.map((b, idx) => `
                 <div class="bg-noc-panel border border-noc-border rounded-2xl overflow-hidden shadow-lg">
-                    <div class="px-5 py-3.5 bg-noc-card/70 border-b border-noc-border flex flex-wrap items-center justify-between gap-2">
+                    <div class="px-5 py-3.5 bg-noc-card/70 border-b border-noc-border flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
                             <i class="fa-solid ${b.icon}"></i>
                             <h4 class="text-sm font-bold text-white">${escapeHtml(b.title)}</h4>
                         </div>
-                        <button type="button" data-copy-block="${idx}" class="btn-copy-cli px-3 py-1.5 rounded-lg bg-noc-bg hover:bg-slate-800 border border-noc-border text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
+                        <button type="button" data-copy-ts="${idx}" class="btn-copy-ts px-3 py-1.5 rounded-lg bg-noc-bg hover:bg-slate-800 border border-noc-border text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
                             <i class="fa-regular fa-copy"></i>
                             <span>Copiar</span>
                         </button>
@@ -1586,7 +1770,7 @@ get system ha status</pre>
                     ${b.stopCode ? `
                         <div class="px-4 py-3 bg-red-950/20 border-t border-noc-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <span class="text-[11px] font-semibold uppercase tracking-wider text-red-400 block mb-1">Parar Debug (Importante)</span>
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-red-400 block mb-1">Parar Debug</span>
                                 <pre class="font-mono text-xs text-red-300 whitespace-pre">${escapeHtml(b.stopCode)}</pre>
                             </div>
                             <button type="button" data-copy-stop="${idx}" class="btn-copy-stop shrink-0 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs font-medium text-red-300 transition flex items-center gap-1.5">
@@ -1598,7 +1782,7 @@ get system ha status</pre>
                     ${b.extraCode ? `
                         <div class="px-4 py-3 bg-amber-950/20 border-t border-noc-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 block mb-1">${escapeHtml(b.extraLabel)}</span>
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 block mb-1">${escapeHtml(b.extraTitle)}</span>
                                 <pre class="font-mono text-xs text-amber-300 whitespace-pre">${escapeHtml(b.extraCode)}</pre>
                             </div>
                             <button type="button" data-copy-extra="${idx}" class="btn-copy-extra shrink-0 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-medium text-amber-300 transition flex items-center gap-1.5">
@@ -1610,8 +1794,8 @@ get system ha status</pre>
                 </div>
             `).join('');
 
-            container.querySelectorAll('.btn-copy-cli').forEach(btn => {
-                btn.addEventListener('click', () => copyTextToClipboard(blocks[Number(btn.dataset.copyBlock)].code));
+            container.querySelectorAll('.btn-copy-ts').forEach(btn => {
+                btn.addEventListener('click', () => copyTextToClipboard(blocks[Number(btn.dataset.copyTs)].code));
             });
             container.querySelectorAll('.btn-copy-stop').forEach(btn => {
                 btn.addEventListener('click', () => copyTextToClipboard(blocks[Number(btn.dataset.copyStop)].stopCode, 'Comandos de parada copiados!'));
@@ -1622,15 +1806,552 @@ get system ha status</pre>
         }
 
         // =====================================================
-        // ABA 2: TROCA DE FIREWALL (CHECKLIST, PARSER & CONVERSOR)
+        // ABA 3: TESTE DE PORTAS TCP/UDP, DNS (DoH) & SUB-REDE
+        // =====================================================
+        const VERCEL_API_CHECK_PORT_CODE = [
+            "const net = require('net');",
+            "const dgram = require('dgram');",
+            "const dns = require('dns').promises;",
+            "",
+            "// Verifica porta TCP via 3-way handshake real",
+            "function checkTcpPort(ip, port, timeoutMs) {",
+            "  return new Promise((resolve) => {",
+            "    const start = Date.now();",
+            "    const socket = new net.Socket();",
+            "    let settled = false;",
+            "    let banner = '';",
+            "",
+            "    const finish = (result) => {",
+            "      if (settled) return;",
+            "      settled = true;",
+            "      try { socket.destroy(); } catch (_) {}",
+            "      resolve({ port, proto: 'TCP', ms: Date.now() - start, ...result });",
+            "    };",
+            "",
+            "    socket.setTimeout(timeoutMs);",
+            "    socket.on('connect', () => {",
+            "      // Aguarda brevemente por um banner (ex: SSH/SMTP/FTP) antes de encerrar",
+            "      setTimeout(() => {",
+            "        finish({",
+            "          status: 'ABERTA',",
+            "          code: 'OPEN',",
+            "          detail: banner ? 'TCP Handshake OK | Banner: ' + banner : 'TCP Handshake concluido (porta aberta)'",
+            "        });",
+            "      }, 150);",
+            "    });",
+            "    socket.on('data', (chunk) => {",
+            "      banner = chunk.toString('utf8').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 60);",
+            "    });",
+            "    socket.on('timeout', () => {",
+            "      finish({ status: 'FILTRADA / TIMEOUT', code: 'FILTERED', detail: 'Sem resposta em ' + timeoutMs + 'ms (firewall ou host inacessivel)' });",
+            "    });",
+            "    socket.on('error', (err) => {",
+            "      if (err.code === 'ECONNREFUSED') {",
+            "        finish({ status: 'FECHADA', code: 'CLOSED', detail: 'Conexao recusada (TCP RST - servico nao escuta nesta porta)' });",
+            "      } else {",
+            "        finish({ status: 'FECHADA / ERRO', code: 'ERROR', detail: err.code || err.message });",
+            "      }",
+            "    });",
+            "",
+            "    socket.connect(port, ip);",
+            "  });",
+            "}",
+            "",
+            "// Payloads inteligentes para estimular resposta em portas UDP comuns",
+            "function buildUdpPayload(port) {",
+            "  if (port === 53) {",
+            "    // Consulta DNS padrao para example.com",
+            "    return Buffer.from([",
+            "      0x12, 0x34, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,",
+            "      0x07, 0x65, 0x78, 0x61, 0x6d, 0x70, 0x6c, 0x65, 0x03, 0x63, 0x6f, 0x6d,",
+            "      0x00, 0x00, 0x01, 0x00, 0x01",
+            "    ]);",
+            "  }",
+            "  if (port === 123) {",
+            "    // Pacote NTPv3 Client Request (48 bytes)",
+            "    const buf = Buffer.alloc(48);",
+            "    buf[0] = 0x1b;",
+            "    return buf;",
+            "  }",
+            "  return Buffer.from('FortiOps-UDP-Probe\\r\\n');",
+            "}",
+            "",
+            "// Verifica porta UDP via socket conectado (detecta resposta ou ICMP Port Unreachable)",
+            "function checkUdpPort(ip, port, timeoutMs) {",
+            "  return new Promise((resolve) => {",
+            "    const start = Date.now();",
+            "    const client = dgram.createSocket('udp4');",
+            "    let settled = false;",
+            "",
+            "    const finish = (result) => {",
+            "      if (settled) return;",
+            "      settled = true;",
+            "      clearTimeout(timer);",
+            "      try { client.close(); } catch (_) {}",
+            "      resolve({ port, proto: 'UDP', ms: Date.now() - start, ...result });",
+            "    };",
+            "",
+            "    const timer = setTimeout(() => {",
+            "      finish({",
+            "        status: 'ABERTA | FILTRADA',",
+            "        code: 'OPEN_FILTERED',",
+            "        detail: 'Sem resposta UDP nem ICMP Unreachable (aberta silenciosa ou filtrada por firewall)'",
+            "      });",
+            "    }, timeoutMs);",
+            "",
+            "    client.on('message', (msg) => {",
+            "      finish({",
+            "        status: 'ABERTA',",
+            "        code: 'OPEN',",
+            "        detail: 'Resposta UDP recebida (' + msg.length + ' bytes)'",
+            "      });",
+            "    });",
+            "",
+            "    client.on('error', (err) => {",
+            "      if (err.code === 'ECONNREFUSED') {",
+            "        finish({ status: 'FECHADA', code: 'CLOSED', detail: 'ICMP Port Unreachable recebido (porta fechada)' });",
+            "      } else {",
+            "        finish({ status: 'ERRO', code: 'ERROR', detail: err.code || err.message });",
+            "      }",
+            "    });",
+            "",
+            "    client.connect(port, ip, () => {",
+            "      const payload = buildUdpPayload(port);",
+            "      client.send(payload, (err) => {",
+            "        if (err) finish({ status: 'ERRO', code: 'ERROR', detail: err.code || err.message });",
+            "      });",
+            "    });",
+            "  });",
+            "}",
+            "",
+            "module.exports = async (req, res) => {",
+            "  res.setHeader('Access-Control-Allow-Origin', '*');",
+            "  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');",
+            "  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');",
+            "",
+            "  if (req.method === 'OPTIONS') return res.status(200).end();",
+            "  if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });",
+            "",
+            "  try {",
+            "    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});",
+            "    const host = String(body.host || '').trim().replace(/^https?:\\/\\//i, '').replace(/\\/.*$/, '');",
+            "    const proto = ['tcp', 'udp', 'both'].includes(body.proto) ? body.proto : 'tcp';",
+            "    const timeoutMs = Math.max(500, Math.min(6000, parseInt(body.timeout || 3000, 10)));",
+            "    const ports = Array.isArray(body.ports)",
+            "      ? body.ports.map((p) => parseInt(p, 10)).filter((p) => p >= 1 && p <= 65535).slice(0, 15)",
+            "      : [];",
+            "",
+            "    if (!host || ports.length === 0) {",
+            "      return res.status(400).json({ error: 'Informe host e ao menos uma porta valida.' });",
+            "    }",
+            "",
+            "    let resolvedIp = host;",
+            "    if (!net.isIPv4(host)) {",
+            "      const lookedUp = await dns.lookup(host, { family: 4 });",
+            "      resolvedIp = lookedUp.address;",
+            "    }",
+            "",
+            "    const jobs = [];",
+            "    for (const p of ports) {",
+            "      if (proto === 'tcp' || proto === 'both') jobs.push(checkTcpPort(resolvedIp, p, timeoutMs));",
+            "      if (proto === 'udp' || proto === 'both') jobs.push(checkUdpPort(resolvedIp, p, timeoutMs));",
+            "    }",
+            "",
+            "    const results = await Promise.all(jobs);",
+            "    return res.status(200).json({ host, resolvedIp, results });",
+            "  } catch (err) {",
+            "    return res.status(500).json({ error: err.code === 'ENOTFOUND' ? 'Dominio nao encontrado no DNS.' : err.message });",
+            "  }",
+            "};"
+        ].join('\n');
+
+        function isPrivateIPv4(host) {
+            const m = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+            if (!m) return false;
+            const [a, b] = [Number(m[1]), Number(m[2])];
+            return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+        }
+
+        function parsePortsList(raw) {
+            return Array.from(new Set(
+                String(raw || '')
+                    .split(/[,\s;]+/)
+                    .map(s => parseInt(s.trim(), 10))
+                    .filter(n => Number.isInteger(n) && n >= 1 && n <= 65535)
+            ));
+        }
+
+        function renderPortCliCommands() {
+            const host = document.getElementById('pt-host')?.value.trim() || '';
+            const ports = parsePortsList(document.getElementById('pt-ports')?.value || '');
+            const proto = document.getElementById('pt-proto')?.value || 'tcp';
+            const container = document.getElementById('pt-cli-outputs');
+
+            if (!host || ports.length === 0) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+
+            const doTcp = proto === 'tcp' || proto === 'both';
+            const doUdp = proto === 'udp' || proto === 'both';
+
+            // 1. FortiGate CLI
+            const fgLines = [];
+            if (doTcp) {
+                fgLines.push('# Teste TCP direto no FortiGate');
+                ports.forEach(p => fgLines.push(`execute telnet ${host} ${p}`));
+            }
+            if (doUdp) {
+                if (fgLines.length) fgLines.push('');
+                fgLines.push('# Monitoramento UDP no FortiGate (Sniffer + Sessão)');
+                ports.forEach(p => fgLines.push(`diagnose sniffer packet any 'host ${host} and udp port ${p}' 4 10 l`));
+                fgLines.push(`diagnose sys session filter clear`);
+                fgLines.push(`diagnose sys session filter dst ${host}`);
+                fgLines.push(`diagnose sys session filter proto 17`);
+                if (ports.length === 1) fgLines.push(`diagnose sys session filter dport ${ports[0]}`);
+                fgLines.push(`diagnose sys session list`);
+            }
+
+            // 2. Windows PowerShell
+            const psLines = [];
+            if (doTcp) {
+                psLines.push('# Teste TCP (PowerShell)');
+                ports.forEach(p => psLines.push(`Test-NetConnection -ComputerName ${host} -Port ${p}`));
+            }
+            if (doUdp) {
+                if (psLines.length) psLines.push('');
+                psLines.push('# Teste UDP (PowerShell - envio de pacote + resposta)');
+                ports.forEach(p => {
+                    psLines.push(`$u=New-Object Net.Sockets.UdpClient; $u.Client.ReceiveTimeout=2000; $u.Connect("${host}",${p}); [void]$u.Send([Text.Encoding]::ASCII.GetBytes("ping"),4); try{$ep=New-Object Net.IPEndPoint([Net.IPAddress]::Any,0); $null=$u.Receive([ref]$ep); "UDP ${p}: RESPONDEU"}catch{"UDP ${p}: SEM RESPOSTA/FILTRADA"}; $u.Close()`);
+                });
+            }
+
+            // 3. Linux / macOS
+            const lxLines = [];
+            if (doTcp) {
+                lxLines.push('# Teste TCP (Netcat / Linux)');
+                ports.forEach(p => lxLines.push(`nc -zv -w 3 ${host} ${p}`));
+            }
+            if (doUdp) {
+                if (lxLines.length) lxLines.push('');
+                lxLines.push('# Teste UDP (Netcat / Linux)');
+                ports.forEach(p => lxLines.push(`nc -zuv -w 3 ${host} ${p}`));
+            }
+
+            const cards = [
+                { title: 'FortiGate CLI', icon: 'fa-shield-halved text-forti-orange', code: fgLines.join('\n') },
+                { title: 'Windows PowerShell', icon: 'fa-brands fa-windows text-sky-400', code: psLines.join('\n') },
+                { title: 'Linux / macOS (nc)', icon: 'fa-brands fa-linux text-emerald-400', code: lxLines.join('\n') }
+            ];
+
+            container.classList.remove('hidden');
+            container.innerHTML = cards.map((c, idx) => `
+                <div class="bg-noc-bg border border-noc-border rounded-xl overflow-hidden flex flex-col">
+                    <div class="px-3.5 py-2.5 bg-noc-card/70 border-b border-noc-border flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-white flex items-center gap-2">
+                            <i class="${c.icon.includes('fa-brands') ? c.icon : 'fa-solid ' + c.icon}"></i>
+                            ${escapeHtml(c.title)}
+                        </span>
+                        <button type="button" data-copy-pt="${idx}" class="btn-copy-pt px-2.5 py-1 rounded-lg bg-noc-panel hover:bg-slate-800 border border-noc-border text-[11px] font-medium text-slate-200 transition">
+                            <i class="fa-regular fa-copy mr-1"></i>Copiar
+                        </button>
+                    </div>
+                    <pre class="p-3 bg-noc-terminal font-mono text-[11px] text-emerald-400 leading-relaxed whitespace-pre overflow-x-auto flex-1">${escapeHtml(c.code)}</pre>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.btn-copy-pt').forEach(btn => {
+                btn.addEventListener('click', () => copyTextToClipboard(cards[Number(btn.dataset.copyPt)].code));
+            });
+        }
+
+        async function probeTcpPortInBrowser(host, port, timeoutMs) {
+            const scheme = (port === 443 || port === 8443 || port === 10443) ? 'https' : 'http';
+            const cleanHost = host.replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+            const url = `${scheme}://${cleanHost}:${port}/?_fortiops_probe=${Date.now()}`;
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            const start = performance.now();
+
+            try {
+                await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
+                clearTimeout(timer);
+                const ms = Math.round(performance.now() - start);
+                return { status: 'ABERTA / RESPONDEU', ok: true, ms, note: `Resposta ${scheme.toUpperCase()} recebida` };
+            } catch (err) {
+                clearTimeout(timer);
+                const ms = Math.round(performance.now() - start);
+                if (err.name === 'AbortError') {
+                    return { status: 'TIMEOUT / FILTRADA', ok: false, ms, note: `Sem resposta em ${timeoutMs}ms (bloqueada ou indisponível)` };
+                }
+                if (ms < timeoutMs * 0.75) {
+                    return { status: 'RECUSADA / ERRO TLS', ok: null, ms, note: 'Host alcançável, mas porta recusou HTTP ou erro de certificado' };
+                }
+                return { status: 'FECHADA / INACESSÍVEL', ok: false, ms, note: 'Falha de conexão a partir do navegador' };
+            }
+        }
+
+        async function runActivePortTests() {
+            const rawHost = document.getElementById('pt-host')?.value.trim() || '';
+            const host = rawHost.replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+            const ports = parsePortsList(document.getElementById('pt-ports')?.value || '');
+            const proto = document.getElementById('pt-proto')?.value || 'tcp';
+            const timeoutMs = Math.max(500, Math.min(6000, parseInt(document.getElementById('pt-timeout')?.value || '3000', 10)));
+
+            if (!host) {
+                showToast('Informe um IP ou domínio do servidor.', 'error');
+                return;
+            }
+            if (ports.length === 0) {
+                showToast('Informe ao menos uma porta válida (1 a 65535).', 'error');
+                return;
+            }
+
+            renderPortCliCommands();
+
+            const alertBox = document.getElementById('pt-info-alert');
+            const alertMsg = document.getElementById('pt-info-alert-msg');
+            const backendBadge = document.getElementById('pt-backend-badge');
+            const resultsBox = document.getElementById('pt-live-results');
+            const liveTitle = document.getElementById('pt-live-title');
+            const tbody = document.getElementById('pt-live-tbody');
+            const statusLabel = document.getElementById('pt-live-status');
+
+            alertBox.classList.add('hidden');
+            resultsBox.classList.remove('hidden');
+
+            if (isPrivateIPv4(host)) {
+                alertMsg.textContent = `O IP ${host} é um endereço privado/interno (LAN). Um servidor na nuvem (Vercel) só consegue testar IPs públicos ou domínios acessíveis na internet. Para testar servidores internos, utilize os comandos CLI gerados abaixo.`;
+                alertBox.classList.remove('hidden');
+            }
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="py-6 px-4 text-center text-slate-400 font-sans">
+                        <i class="fa-solid fa-circle-notch fa-spin text-cyan-400 mr-2"></i>
+                        Conectando ao servidor <strong>${escapeHtml(host)}</strong> para verificar ${ports.length} porta(s)...
+                    </td>
+                </tr>
+            `;
+            statusLabel.textContent = 'Verificando...';
+
+            // 1) Tenta primeiro o backend real na Vercel (/api/check-port)
+            try {
+                const resp = await fetch('/api/check-port', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ host, ports, proto, timeout: timeoutMs })
+                });
+
+                const contentType = resp.headers.get('content-type') || '';
+                if (resp.ok && contentType.includes('application/json')) {
+                    const data = await resp.json();
+                    backendBadge.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                    backendBadge.textContent = 'Servidor Real Ativo (TCP/UDP)';
+                    liveTitle.textContent = `Resultado Real no Servidor (${data.resolvedIp || host})`;
+                    statusLabel.textContent = `${data.results.length} verificação(ões) concluída(s)`;
+
+                    tbody.innerHTML = data.results.map(r => {
+                        let badgeClass = 'bg-red-500/15 text-red-400 border-red-500/30';
+                        if (r.code === 'OPEN') badgeClass = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+                        else if (r.code === 'FILTERED' || r.code === 'OPEN_FILTERED') badgeClass = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+
+                        const protoColor = r.proto === 'UDP' ? 'text-amber-300' : 'text-cyan-300';
+                        return `
+                            <tr>
+                                <td class="py-2.5 px-4 text-white">${escapeHtml(data.resolvedIp || host)}</td>
+                                <td class="py-2.5 px-4 ${protoColor}">${r.port} / ${escapeHtml(r.proto)}</td>
+                                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded border font-semibold ${badgeClass}">${escapeHtml(r.status)}</span></td>
+                                <td class="py-2.5 px-4 text-slate-200">${r.ms} ms</td>
+                                <td class="py-2.5 px-4 text-slate-400 font-sans">${escapeHtml(r.detail || '-')}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                    return;
+                }
+
+                if (contentType.includes('application/json')) {
+                    const errData = await resp.json();
+                    tbody.innerHTML = `<tr><td colspan="5" class="py-4 px-4 text-red-400 font-sans"><i class="fa-solid fa-triangle-exclamation mr-2"></i>${escapeHtml(errData.error || 'Erro ao verificar portas no servidor.')}</td></tr>`;
+                    statusLabel.textContent = 'Erro na verificação';
+                    return;
+                }
+            } catch (apiErr) {
+                console.warn('Backend /api/check-port indisponível, usando contingência do navegador:', apiErr);
+            }
+
+            // 2) Contingência (caso esteja no Preview local ou api/check-port.js ainda não tenha sido criado no GitHub)
+            backendBadge.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+            backendBadge.textContent = 'api/check-port.js não publicado';
+            liveTitle.textContent = 'Contingência (Navegador — publique api/check-port.js na Vercel para TCP/UDP real)';
+
+            alertMsg.innerHTML = 'O endpoint <code class="font-mono text-white">/api/check-port</code> ainda não está ativo neste ambiente. Para testar <strong>qualquer porta TCP e UDP real no servidor</strong>, clique em <strong>Ver código do backend Vercel</strong> acima e adicione o arquivo <code class="font-mono text-white">api/check-port.js</code> ao seu GitHub.';
+            alertBox.classList.remove('hidden');
+
+            tbody.innerHTML = '';
+            const tasks = [];
+            if (proto === 'tcp' || proto === 'both') ports.forEach(p => tasks.push({ port: p, proto: 'TCP' }));
+            if (proto === 'udp' || proto === 'both') ports.forEach(p => tasks.push({ port: p, proto: 'UDP' }));
+            statusLabel.textContent = `Testando ${tasks.length} entrada(s) em modo navegador...`;
+
+            for (const item of tasks) {
+                const tr = document.createElement('tr');
+                if (item.proto === 'UDP') {
+                    tr.innerHTML = `
+                        <td class="py-2.5 px-4 text-white">${escapeHtml(host)}</td>
+                        <td class="py-2.5 px-4 text-amber-300">${item.port} / UDP</td>
+                        <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">REQUER API VERCEL</span></td>
+                        <td class="py-2.5 px-4 text-slate-500">-</td>
+                        <td class="py-2.5 px-4 text-slate-400 font-sans">Adicione api/check-port.js no GitHub ou use os comandos CLI abaixo.</td>
+                    `;
+                    tbody.appendChild(tr);
+                    continue;
+                }
+
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4 text-white">${escapeHtml(host)}</td>
+                    <td class="py-2.5 px-4 text-cyan-300">${item.port} / TCP</td>
+                    <td class="py-2.5 px-4 text-slate-400"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i>Testando...</td>
+                    <td class="py-2.5 px-4 text-slate-500">-</td>
+                    <td class="py-2.5 px-4 text-slate-500 font-sans">Aguardando resposta...</td>
+                `;
+                tbody.appendChild(tr);
+
+                const res = await probeTcpPortInBrowser(host, item.port, timeoutMs);
+                const badgeClass = res.ok === true
+                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                    : (res.ok === null ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-red-500/15 text-red-400 border-red-500/30');
+
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4 text-white">${escapeHtml(host)}</td>
+                    <td class="py-2.5 px-4 text-cyan-300">${item.port} / TCP</td>
+                    <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded border ${badgeClass}">${escapeHtml(res.status)}</span></td>
+                    <td class="py-2.5 px-4 text-slate-200">${res.ms} ms</td>
+                    <td class="py-2.5 px-4 text-slate-400 font-sans">${escapeHtml(res.note)}</td>
+                `;
+            }
+
+            statusLabel.textContent = `Concluído em modo navegador (${tasks.length} teste(s))`;
+        }
+
+        async function runDnsLookup(domain, type) {
+            const box = document.getElementById('dns-result-box');
+            const meta = document.getElementById('dns-result-meta');
+            const pre = document.getElementById('dns-result-pre');
+            box.classList.remove('hidden');
+            meta.textContent = `Consultando ${domain} (${type})...`;
+            pre.textContent = 'Aguarde...';
+
+            const endpoints = [
+                { url: `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${encodeURIComponent(type)}`, headers: { 'Accept': 'application/dns-json' }, provider: 'Cloudflare DoH (1.1.1.1)' },
+                { url: `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${encodeURIComponent(type)}`, headers: {}, provider: 'Google DNS (8.8.8.8)' }
+            ];
+
+            for (const ep of endpoints) {
+                try {
+                    const resp = await fetch(ep.url, { headers: ep.headers });
+                    if (!resp.ok) continue;
+                    const data = await resp.json();
+                    const answers = Array.isArray(data.Answer) ? data.Answer : [];
+                    meta.textContent = `${ep.provider} • Status: ${data.Status === 0 ? 'NOERROR' : 'CODE ' + data.Status}`;
+
+                    if (answers.length === 0) {
+                        pre.textContent = `Nenhum registro ${type} encontrado para "${domain}".`;
+                    } else {
+                        pre.textContent = answers.map(a => `${a.name}\tTTL=${a.TTL}s\t${type}\t${a.data}`).join('\n');
+                    }
+                    return;
+                } catch (e) {
+                    console.warn('Falha no provider DNS:', ep.provider, e);
+                }
+            }
+
+            meta.textContent = 'Erro na consulta';
+            pre.textContent = 'Não foi possível consultar os servidores DoH (verifique sua conexão ou proxy corporativo).';
+        }
+
+        function ipToInt(ipStr) {
+            const parts = ipStr.split('.').map(Number);
+            if (parts.length !== 4 || parts.some(p => !Number.isInteger(p) || p < 0 || p > 255)) return null;
+            return (((parts[0] << 24) >>> 0) + ((parts[1] << 16) >>> 0) + ((parts[2] << 8) >>> 0) + (parts[3] >>> 0)) >>> 0;
+        }
+
+        function intToIp(num) {
+            return [(num >>> 24) & 255, (num >>> 16) & 255, (num >>> 8) & 255, num & 255].join('.');
+        }
+
+        function updateSubnetCalculator() {
+            const raw = document.getElementById('subnet-input')?.value.trim() || '';
+            const objNameRaw = document.getElementById('subnet-obj-name')?.value.trim() || '';
+            const errBox = document.getElementById('subnet-error');
+            const errMsg = document.getElementById('subnet-error-msg');
+            const resBox = document.getElementById('subnet-results');
+
+            if (!raw) {
+                errBox.classList.add('hidden');
+                resBox.classList.add('hidden');
+                return;
+            }
+
+            const parts = raw.split('/');
+            const ipInt = ipToInt(parts[0] || '');
+            const cidr = parts.length === 2 ? parseInt(parts[1], 10) : 32;
+
+            if (ipInt === null || !Number.isInteger(cidr) || cidr < 0 || cidr > 32) {
+                errMsg.textContent = 'Formato inválido. Use IP/CIDR (ex: 10.10.20.55/24).';
+                errBox.classList.remove('hidden');
+                resBox.classList.add('hidden');
+                return;
+            }
+
+            errBox.classList.add('hidden');
+            const maskInt = cidr === 0 ? 0 : ((0xFFFFFFFF << (32 - cidr)) >>> 0);
+            const wildcardInt = (~maskInt) >>> 0;
+            const networkInt = (ipInt & maskInt) >>> 0;
+            const broadcastInt = (networkInt | wildcardInt) >>> 0;
+
+            const networkIp = intToIp(networkInt);
+            const maskIp = intToIp(maskInt);
+            const wildcardIp = intToIp(wildcardInt);
+            const broadcastIp = intToIp(broadcastInt);
+
+            let firstIp = networkIp;
+            let lastIp = broadcastIp;
+            let hostsCount = 1;
+            if (cidr <= 30) {
+                firstIp = intToIp((networkInt + 1) >>> 0);
+                lastIp = intToIp((broadcastInt - 1) >>> 0);
+                hostsCount = Math.pow(2, 32 - cidr) - 2;
+            } else if (cidr === 31) {
+                hostsCount = 2;
+            }
+
+            document.getElementById('sub-network').textContent = `${networkIp}/${cidr}`;
+            document.getElementById('sub-mask').textContent = maskIp;
+            document.getElementById('sub-wildcard').textContent = wildcardIp;
+            document.getElementById('sub-first').textContent = firstIp;
+            document.getElementById('sub-last').textContent = lastIp;
+            document.getElementById('sub-broadcast').textContent = `${broadcastIp} (${hostsCount.toLocaleString('pt-BR')} hosts)`;
+
+            const objName = objNameRaw || `NET_${networkIp}_${cidr}`;
+            const fortiCli = `config firewall address\n    edit "${objName}"\n        set subnet ${networkIp} ${maskIp}\n    next\nend`;
+            document.getElementById('sub-forti-cli').textContent = fortiCli;
+            resBox.classList.remove('hidden');
+        }
+
+        // =====================================================
+        // ABA 2: TROCA DE FIREWALL (PARSER & CONVERSOR)
         // =====================================================
         function updateChecklistProgress() {
             const boxes = Array.from(document.querySelectorAll('.mig-check'));
             const total = boxes.length;
             const done = boxes.filter(b => b.checked).length;
             const pct = total ? Math.round((done / total) * 100) : 0;
-            document.getElementById('checklist-progress-text').textContent = `${done} / ${total} concluídos (${pct}%)`;
-            document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+            const txt = document.getElementById('checklist-progress-text');
+            const bar = document.getElementById('checklist-progress-bar');
+            if (txt) txt.textContent = `${done} / ${total} concluídos (${pct}%)`;
+            if (bar) bar.style.width = `${pct}%`;
         }
 
         function parseFortiConf(content) {
@@ -1638,11 +2359,10 @@ get system ha status</pre>
             if (!firstLine.startsWith('#config-version=')) {
                 throw new Error('Arquivo inválido ou criptografado. Exporte o backup em texto plano (sem senha) no FortiGate.');
             }
-            if (content.includes('#conf_file_ver=') === false && !content.includes('config system')) {
+            if (!content.includes('#conf_file_ver=') && !content.includes('config system')) {
                 throw new Error('Estrutura de configuração FortiOS não reconhecida.');
             }
 
-            // Exemplo: #config-version=FG60F-7.2.8-FW-build1639-240328:opmode=0:vdom=0:user=admin
             const headerMatch = firstLine.match(/^#config-version=([A-Za-z0-9_]+)-(\d+\.\d+\.\d+)-FW-build(\d+)/);
             const model = headerMatch ? headerMatch[1] : 'Desconhecido';
             const version = headerMatch ? headerMatch[2] : 'Desconhecida';
@@ -1651,7 +2371,6 @@ get system ha status</pre>
             const hostMatch = content.match(/config system global[\s\S]*?set hostname "([^"]+)"/);
             const hostname = hostMatch ? hostMatch[1] : 'FortiGate';
 
-            // Extrai interfaces de `config system interface`
             const interfaces = [];
             const ifaceBlockMatch = content.match(/config system interface([\s\S]*?)\nend\b/);
             if (ifaceBlockMatch) {
@@ -1781,7 +2500,6 @@ get system ha status</pre>
             let out = loadedConfRaw;
             const auditNotes = [];
 
-            // 1. Atualiza cabeçalho com modelo/versão destino (mantendo estrutura compatível)
             const targetModel = document.getElementById('mig-target-model').value.trim();
             const targetVer = document.getElementById('mig-target-version').value.trim();
             if (targetModel || targetVer) {
@@ -1792,14 +2510,13 @@ get system ha status</pre>
                 auditNotes.push(`Cabeçalho ajustado (${targetModel || loadedConfMeta.model} / ${targetVer || loadedConfMeta.version})`);
             }
 
-            // 2. Alterar hostname se informado
             const newHost = document.getElementById('mig-new-hostname').value.trim();
             if (newHost) {
                 out = out.replace(/(set hostname )"[^"]+"/, `$1"${newHost}"`);
                 auditNotes.push(`Hostname → ${newHost}`);
             }
 
-            // 3. Mapeamento em duas fases (evita colisões como port1 <-> port2)
+            // Mapeamento em duas fases para evitar colisões (ex: port1 <-> port2)
             const mappings = [];
             document.querySelectorAll('.iface-map-row').forEach(row => {
                 const src = row.querySelector('.map-src').value.trim();
@@ -1810,12 +2527,10 @@ get system ha status</pre>
             });
 
             if (mappings.length > 0) {
-                // Fase 1: substitui origem por token único
                 mappings.forEach(m => {
                     const rx = new RegExp(`"${escapeRegExp(m.src)}"`, 'g');
                     out = out.replace(rx, `"${m.token}"`);
                 });
-                // Fase 2: substitui token único pelo destino final
                 mappings.forEach(m => {
                     const rx = new RegExp(`"${escapeRegExp(m.token)}"`, 'g');
                     out = out.replace(rx, `"${m.dst}"`);
@@ -1823,32 +2538,25 @@ get system ha status</pre>
                 auditNotes.push(`${mappings.length} interface(s) remapeada(s) sem colisão`);
             }
 
-            // 4. Remover bloco HA
             if (document.getElementById('opt-remove-ha').checked) {
                 out = out.replace(/config system ha[\s\S]*?\nend\r?\n?/g, '');
                 auditNotes.push('Bloco HA removido');
             }
 
-            // 5. Limpar set uuid
             if (document.getElementById('opt-clean-uuid').checked) {
                 out = out.replace(/^[ \t]*set uuid [^\r\n]+\r?\n/gm, '');
                 auditNotes.push('UUIDs limpos');
             }
 
-            // 6. Remover virtual-switch
             if (document.getElementById('opt-replace-vswitch').checked) {
                 out = out.replace(/config system virtual-switch[\s\S]*?\nend\r?\n?/g, '');
                 auditNotes.push('Bloco virtual-switch removido');
             }
 
-            // 7. Sobrescrever IP da interface mgmt
             if (document.getElementById('opt-override-mgmt').checked) {
                 const mgmtIp = document.getElementById('opt-mgmt-ip').value.trim();
                 if (mgmtIp) {
-                    out = out.replace(
-                        /(edit "mgmt"[\s\S]*?set ip )[^\r\n]+/,
-                        `$1${mgmtIp}`
-                    );
+                    out = out.replace(/(edit "mgmt"[\s\S]*?set ip )[^\r\n]+/, `$1${mgmtIp}`);
                     auditNotes.push(`mgmt IP → ${mgmtIp}`);
                 }
             }
@@ -1988,8 +2696,7 @@ end`;
         }
 
         window.toggleUserStatus = async function(userId, currentActive) {
-            if ((isCloudMode && !firebaseUser) || currentUser?.role !== 'Administrador') return;
-            if (userId === currentUser.id) return;
+            if (currentUser?.role !== 'Administrador' || userId === currentUser.id) return;
 
             try {
                 if (isCloudMode && fs) {
@@ -1999,7 +2706,7 @@ end`;
                     const target = allUsers.find(u => u.id === userId);
                     if (target) {
                         target.active = !currentActive;
-                        saveLocalUsers();
+                        saveLocalUsers(allUsers);
                         renderUsersTable();
                     }
                 }
@@ -2011,20 +2718,27 @@ end`;
         };
 
         window.requestDeleteUser = function(userId) {
+            if (currentUser?.role !== 'Administrador' || userId === currentUser.id) return;
             const target = allUsers.find(u => u.id === userId);
-            if (!target || userId === currentUser?.id) return;
+            if (!target) return;
             pendingDeleteUserId = userId;
             document.getElementById('confirm-modal-msg').textContent = `Tem certeza que deseja remover "${target.name}" (${target.username})? Esta ação não poderá ser desfeita.`;
             document.getElementById('confirm-modal').classList.remove('hidden');
         };
 
         window.openChangePasswordModal = function() {
+            if (!currentUser) return;
             document.getElementById('change-pwd-form').reset();
             document.getElementById('change-pwd-error').classList.add('hidden');
             document.getElementById('change-pwd-modal').classList.remove('hidden');
         };
 
+        function closeChangePwd() {
+            document.getElementById('change-pwd-modal').classList.add('hidden');
+        }
+
         window.openResetPasswordModal = function(userId) {
+            if (currentUser?.role !== 'Administrador') return;
             const target = allUsers.find(u => u.id === userId);
             if (!target) return;
             pendingResetUserId = userId;
@@ -2033,18 +2747,29 @@ end`;
             document.getElementById('reset-pwd-modal').classList.remove('hidden');
         };
 
+        function closeResetPwd() {
+            pendingResetUserId = null;
+            document.getElementById('reset-pwd-modal').classList.add('hidden');
+        }
+
         // =====================================================
         // REGISTRO DE EVENTOS DA INTERFACE
         // =====================================================
         function bindEvents() {
-            // Mostrar/ocultar senha no login
-            document.getElementById('toggle-login-pwd')?.addEventListener('click', () => {
-                const input = document.getElementById('login-password');
-                const icon = document.querySelector('#toggle-login-pwd i');
-                const isPwd = input.type === 'password';
-                input.type = isPwd ? 'text' : 'password';
-                icon.className = isPwd ? 'fa-solid fa-eye-slash text-sm' : 'fa-solid fa-eye text-sm';
-            });
+            // Mostrar/ocultar senhas
+            const setupToggle = (btnId, inputId) => {
+                document.getElementById(btnId)?.addEventListener('click', () => {
+                    const input = document.getElementById(inputId);
+                    const icon = document.querySelector(`#${btnId} i`);
+                    if (!input || !icon) return;
+                    const isPwd = input.type === 'password';
+                    input.type = isPwd ? 'text' : 'password';
+                    icon.className = isPwd ? 'fa-solid fa-eye-slash text-sm' : 'fa-solid fa-eye text-sm';
+                });
+            };
+            setupToggle('toggle-login-pwd', 'login-password');
+            setupToggle('toggle-cp-new', 'cp-new');
+            setupToggle('toggle-rp-new', 'rp-new');
 
             // Login
             document.getElementById('login-form')?.addEventListener('submit', (e) => {
@@ -2054,117 +2779,139 @@ end`;
                 const errBox = document.getElementById('login-error');
                 const errMsg = document.getElementById('login-error-msg');
 
-                const matched = allUsers.find(u => String(u.username || '').toLowerCase() === username && u.password === password);
-                if (!matched) {
+                const found = allUsers.find(u => String(u.username || '').toLowerCase() === username && u.password === password);
+                if (!found) {
                     errMsg.textContent = 'Usuário ou senha inválidos.';
                     errBox.classList.remove('hidden');
                     return;
                 }
-                if (matched.active === false) {
-                    errMsg.textContent = 'Esta conta está desativada. Contate um Administrador.';
+                if (found.active === false) {
+                    errMsg.textContent = 'Esta conta está desativada. Contate o administrador.';
                     errBox.classList.remove('hidden');
                     return;
                 }
-
                 errBox.classList.add('hidden');
-                currentUser = matched;
-                enterApp();
+                enterApp(found);
             });
 
-            // Sidebar mobile e navegação
+            // Logout e menu mobile
+            document.getElementById('btn-logout')?.addEventListener('click', logoutApp);
             document.getElementById('mobile-menu-btn')?.addEventListener('click', openMobileSidebar);
             document.getElementById('close-sidebar-btn')?.addEventListener('click', closeMobileSidebar);
             document.getElementById('sidebar-backdrop')?.addEventListener('click', closeMobileSidebar);
-            document.getElementById('btn-logout')?.addEventListener('click', () => logoutUser('Sessão encerrada.'));
-            document.getElementById('btn-open-change-pwd')?.addEventListener('click', openChangePasswordModal);
 
+            // Navegação da Sidebar
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.addEventListener('click', () => switchTab(btn.dataset.tab));
             });
 
-            // Aba 1: Troubleshooting
-            ['param-src', 'param-dst', 'param-port', 'param-proto', 'param-iface', 'param-vdom', 'param-count', 'param-verbosity'].forEach(id => {
+            // Aba 1: Testes & Troubleshooting
+            ['param-src', 'param-dst', 'param-sport', 'param-dport', 'param-proto', 'param-iface', 'param-vdom', 'param-count'].forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
                 el.addEventListener('input', renderTroubleshootingOutputs);
                 el.addEventListener('change', renderTroubleshootingOutputs);
             });
-
             document.getElementById('btn-clear-params')?.addEventListener('click', () => {
-                ['param-src', 'param-dst', 'param-port', 'param-proto', 'param-iface', 'param-vdom', 'param-count', 'param-verbosity'].forEach(id => {
+                ['param-src', 'param-dst', 'param-sport', 'param-dport', 'param-proto', 'param-iface', 'param-vdom', 'param-count'].forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.value = '';
                 });
                 renderTroubleshootingOutputs();
             });
-
-            document.getElementById('btn-copy-all')?.addEventListener('click', () => {
-                const blocks = buildCliBlocks(getTroubleshootingParams());
+            document.getElementById('btn-copy-all-cli')?.addEventListener('click', () => {
+                const blocks = buildTroubleshootingBlocks();
                 if (blocks.length === 0) return;
-                const allText = blocks.map(b => `# === ${b.title} ===\n${b.code}`).join('\n\n');
-                copyTextToClipboard(allText, 'Todos os comandos copiados!');
+                copyTextToClipboard(blocks.map(b => `# === ${b.title} ===\n${b.code}`).join('\n\n'), 'Todos os comandos copiados!');
             });
 
             // Aba 2: Troca de Firewall
             document.querySelectorAll('.mig-check').forEach(cb => cb.addEventListener('change', updateChecklistProgress));
             document.getElementById('btn-load-sample-conf')?.addEventListener('click', loadSampleFortiConf);
-
-            const dropzone = document.getElementById('conf-dropzone');
-            const fileInput = document.getElementById('conf-file-input');
-            dropzone?.addEventListener('click', () => fileInput.click());
-            dropzone?.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                dropzone.classList.add('border-sky-400');
-            });
-            dropzone?.addEventListener('dragleave', () => dropzone.classList.remove('border-sky-400'));
-            dropzone?.addEventListener('drop', (e) => {
-                e.preventDefault();
-                dropzone.classList.remove('border-sky-400');
-                const file = e.dataTransfer?.files?.[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = (ev) => handleLoadedConf(String(ev.target.result || ''));
-                    reader.readAsText(file);
-                }
-            });
-            fileInput?.addEventListener('change', (e) => {
+            document.getElementById('conf-file-input')?.addEventListener('change', (e) => {
                 const file = e.target.files?.[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = (ev) => handleLoadedConf(String(ev.target.result || ''));
-                    reader.readAsText(file);
-                }
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => handleLoadedConf(String(ev.target?.result || ''));
+                reader.readAsText(file);
+                e.target.value = '';
             });
-
             document.getElementById('mig-target-version')?.addEventListener('input', checkFirmwareMismatch);
             document.getElementById('btn-add-extra-map')?.addEventListener('click', () => addInterfaceMappingRow('', '', true));
             document.getElementById('btn-generate-conf')?.addEventListener('click', generateConvertedConf);
-
-            document.getElementById('btn-copy-converted-conf')?.addEventListener('click', () => {
-                copyTextToClipboard(convertedConfOutput, 'Backup .conf copiado!');
+            document.getElementById('btn-copy-conf')?.addEventListener('click', () => {
+                copyTextToClipboard(convertedConfOutput, 'Conteúdo .conf copiado!');
             });
-
             document.getElementById('btn-download-conf')?.addEventListener('click', () => {
                 if (!convertedConfOutput) return;
-                const model = document.getElementById('mig-target-model').value.trim() || 'FortiGate';
+                const targetModel = document.getElementById('mig-target-model').value.trim() || 'FortiGate';
+                const newHost = document.getElementById('mig-new-hostname').value.trim() || loadedConfMeta?.hostname || 'backup';
                 const blob = new Blob([convertedConfOutput], { type: 'text/plain;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `${model}-convertido.conf`;
+                a.download = `${newHost}-${targetModel}-migrado.conf`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
                 showToast('Download do arquivo .conf iniciado!', 'success');
             });
-
             document.getElementById('btn-copy-post-cli')?.addEventListener('click', () => {
                 const text = document.getElementById('mig-post-cli')?.textContent || '';
                 copyTextToClipboard(text, 'Comandos pós-restore copiados!');
             });
 
-            // Cadastro de novo usuário
+            // Aba 3: Portas TCP/UDP & Ferramentas
+            const vercelCodePre = document.getElementById('pt-vercel-api-code');
+            if (vercelCodePre) vercelCodePre.textContent = VERCEL_API_CHECK_PORT_CODE;
+
+            document.getElementById('btn-toggle-vercel-api')?.addEventListener('click', () => {
+                document.getElementById('pt-vercel-api-panel')?.classList.toggle('hidden');
+            });
+            document.getElementById('btn-copy-vercel-api')?.addEventListener('click', () => {
+                copyTextToClipboard(VERCEL_API_CHECK_PORT_CODE, 'Código api/check-port.js copiado!');
+            });
+
+            ['pt-host', 'pt-ports', 'pt-proto'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('input', renderPortCliCommands);
+                el.addEventListener('change', renderPortCliCommands);
+            });
+            document.querySelectorAll('.btn-port-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('pt-ports').value = btn.dataset.presetPorts || '';
+                    document.getElementById('pt-proto').value = btn.dataset.presetProto || 'tcp';
+                    renderPortCliCommands();
+                });
+            });
+            document.getElementById('btn-pt-run')?.addEventListener('click', runActivePortTests);
+            document.getElementById('btn-pt-clear')?.addEventListener('click', () => {
+                document.getElementById('pt-host').value = '';
+                document.getElementById('pt-ports').value = '';
+                document.getElementById('pt-proto').value = 'tcp';
+                document.getElementById('pt-live-results').classList.add('hidden');
+                document.getElementById('pt-cli-outputs').classList.add('hidden');
+            });
+
+            document.getElementById('dns-lookup-form')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const domain = document.getElementById('dns-domain').value.trim();
+                const type = document.getElementById('dns-type').value;
+                if (domain) runDnsLookup(domain, type);
+            });
+            document.getElementById('btn-copy-dns')?.addEventListener('click', () => {
+                copyTextToClipboard(document.getElementById('dns-result-pre')?.textContent || '', 'Resultado DNS copiado!');
+            });
+
+            document.getElementById('subnet-input')?.addEventListener('input', updateSubnetCalculator);
+            document.getElementById('subnet-obj-name')?.addEventListener('input', updateSubnetCalculator);
+            document.getElementById('btn-copy-subnet-cli')?.addEventListener('click', () => {
+                copyTextToClipboard(document.getElementById('sub-forti-cli')?.textContent || '', 'Objeto FortiGate CLI copiado!');
+            });
+
+            // Gestão de Usuários: Cadastro
             document.getElementById('create-user-form')?.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (currentUser?.role !== 'Administrador') return;
@@ -2203,7 +2950,7 @@ end`;
                             active: true,
                             createdAt: Date.now()
                         });
-                        saveLocalUsers();
+                        saveLocalUsers(allUsers);
                         renderUsersTable();
                     }
                     e.target.reset();
@@ -2219,7 +2966,6 @@ end`;
                 pendingDeleteUserId = null;
                 document.getElementById('confirm-modal').classList.add('hidden');
             });
-
             document.getElementById('confirm-modal-ok')?.addEventListener('click', async () => {
                 const idToDelete = pendingDeleteUserId;
                 pendingDeleteUserId = null;
@@ -2232,7 +2978,7 @@ end`;
                         await fs.deleteDoc(userDocRef);
                     } else {
                         allUsers = allUsers.filter(u => u.id !== idToDelete);
-                        saveLocalUsers();
+                        saveLocalUsers(allUsers);
                         renderUsersTable();
                     }
                     showToast('Usuário removido com sucesso.', 'success');
@@ -2243,17 +2989,9 @@ end`;
             });
 
             // Modal Alterar Minha Senha
-            const closeChangePwd = () => document.getElementById('change-pwd-modal').classList.add('hidden');
+            document.getElementById('btn-open-change-pwd')?.addEventListener('click', openChangePasswordModal);
             document.getElementById('close-change-pwd-modal')?.addEventListener('click', closeChangePwd);
             document.getElementById('cancel-change-pwd')?.addEventListener('click', closeChangePwd);
-            document.getElementById('toggle-cp-new')?.addEventListener('click', () => {
-                const input = document.getElementById('cp-new');
-                const icon = document.querySelector('#toggle-cp-new i');
-                const isPwd = input.type === 'password';
-                input.type = isPwd ? 'text' : 'password';
-                icon.className = isPwd ? 'fa-solid fa-eye-slash text-sm' : 'fa-solid fa-eye text-sm';
-            });
-
             document.getElementById('change-pwd-form')?.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (!currentUser) return;
@@ -2265,7 +3003,7 @@ end`;
                 const errMsg = document.getElementById('change-pwd-error-msg');
 
                 if (curPwd !== currentUser.password) {
-                    errMsg.textContent = 'A senha atual está incorreta.';
+                    errMsg.textContent = 'A senha atual informada está incorreta.';
                     errBox.classList.remove('hidden');
                     return;
                 }
@@ -2280,39 +3018,28 @@ end`;
                     return;
                 }
 
-                errBox.classList.add('hidden');
                 try {
                     if (isCloudMode && fs) {
                         const userDocRef = fs.doc(db, 'artifacts', appId, 'public', 'data', 'fortiops_users', currentUser.id);
                         await fs.updateDoc(userDocRef, { password: newPwd });
                     } else {
                         currentUser.password = newPwd;
-                        saveLocalUsers();
+                        const target = allUsers.find(u => u.id === currentUser.id);
+                        if (target) target.password = newPwd;
+                        saveLocalUsers(allUsers);
                         updateDefaultAdminHint();
                     }
                     closeChangePwd();
                     showToast('Sua senha foi alterada com sucesso!', 'success');
                 } catch (err) {
                     console.error('Erro ao alterar senha:', err);
-                    showToast('Erro ao atualizar senha.', 'error');
+                    showToast('Erro ao alterar senha.', 'error');
                 }
             });
 
             // Modal Redefinir Senha (Admin)
-            const closeResetPwd = () => {
-                pendingResetUserId = null;
-                document.getElementById('reset-pwd-modal').classList.add('hidden');
-            };
             document.getElementById('close-reset-pwd-modal')?.addEventListener('click', closeResetPwd);
             document.getElementById('cancel-reset-pwd')?.addEventListener('click', closeResetPwd);
-            document.getElementById('toggle-rp-new')?.addEventListener('click', () => {
-                const input = document.getElementById('rp-new');
-                const icon = document.querySelector('#toggle-rp-new i');
-                const isPwd = input.type === 'password';
-                input.type = isPwd ? 'text' : 'password';
-                icon.className = isPwd ? 'fa-solid fa-eye-slash text-sm' : 'fa-solid fa-eye text-sm';
-            });
-
             document.getElementById('reset-pwd-form')?.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (!pendingResetUserId || currentUser?.role !== 'Administrador') return;
@@ -2331,7 +3058,8 @@ end`;
                         const target = allUsers.find(u => u.id === pendingResetUserId);
                         if (target) {
                             target.password = newPwd;
-                            saveLocalUsers();
+                            if (currentUser.id === target.id) currentUser.password = newPwd;
+                            saveLocalUsers(allUsers);
                             updateDefaultAdminHint();
                         }
                     }
@@ -2344,12 +3072,20 @@ end`;
             });
         }
 
-        // Inicialização quando o DOM estiver pronto
-        document.addEventListener('DOMContentLoaded', () => {
+        // =====================================================
+        // BOOTSTRAP SEGURO
+        // =====================================================
+        function bootstrapApp() {
             bindEvents();
             updateChecklistProgress();
             initFirebase();
-        });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootstrapApp);
+        } else {
+            bootstrapApp();
+        }
     </script>
 </body>
 </html>
