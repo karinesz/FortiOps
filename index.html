@@ -91,12 +91,21 @@
                     <i class="fa-solid fa-terminal text-white text-2xl"></i>
                 </div>
                 <h1 class="text-2xl font-bold text-white tracking-tight">FortiOps <span class="text-forti-red">CLI</span></h1>
-                <p class="text-sm text-slate-400 mt-1">Automação de Testes & Troubleshooting FortiGate</p>
+                <p class="text-sm text-slate-400 mt-1">Automação de Testes &amp; Troubleshooting FortiGate</p>
             </div>
 
             <div id="login-error" class="hidden mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-center gap-2">
                 <i class="fa-solid fa-triangle-exclamation"></i>
                 <span id="login-error-msg">Usuário ou senha inválidos.</span>
+            </div>
+
+            <!-- Diagnóstico de Conexão Nuvem na Tela de Login (se cair em Modo Local) -->
+            <div id="login-cloud-diag" class="hidden mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold flex items-center gap-1.5"><i class="fa-solid fa-cloud-slash"></i> Modo Local Ativo</span>
+                    <button type="button" onclick="retryCloudConnection()" class="underline hover:text-white font-semibold">Tentar reconectar</button>
+                </div>
+                <p id="login-cloud-diag-msg" class="text-amber-200/90 leading-relaxed"></p>
             </div>
 
             <form id="login-form" class="space-y-4">
@@ -298,6 +307,20 @@
                                 <span>Alterar Senha</span>
                             </button>
                         </div>
+                    </div>
+
+                    <!-- Alerta de diagnóstico caso o banco na nuvem não tenha conectado -->
+                    <div id="home-cloud-diag" class="hidden relative z-10 mt-5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-0.5"></i>
+                            <div>
+                                <p class="font-semibold text-amber-300">Banco na nuvem (Firebase) não conectado — operando em Modo Local</p>
+                                <p id="home-cloud-diag-msg" class="text-amber-200/85 mt-0.5"></p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="retryCloudConnection()" class="px-3.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-semibold shrink-0 transition">
+                            <i class="fa-solid fa-rotate mr-1"></i>Reconectar
+                        </button>
                     </div>
                 </div>
 
@@ -673,14 +696,11 @@
                     <div class="w-full h-2 bg-noc-bg rounded-full overflow-hidden border border-noc-border">
                         <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2" id="troca-checklist-grid">
-                        <!-- Preenchido via JS -->
-                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2" id="troca-checklist-grid"></div>
                 </div>
 
                 <!-- Upload do Backup .conf + Dados do Novo Firewall -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <!-- Upload -->
                     <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-4">
                         <div>
                             <h3 class="text-base font-bold text-white flex items-center gap-2 mb-1">
@@ -699,7 +719,6 @@
 
                         <div id="conf-parse-alert" class="hidden p-3.5 rounded-xl text-xs flex items-start gap-2.5"></div>
 
-                        <!-- Resumo Extraído -->
                         <div id="conf-summary-box" class="hidden bg-noc-bg border border-noc-border rounded-xl p-4 space-y-3">
                             <div class="grid grid-cols-2 gap-3 text-xs">
                                 <div><span class="text-slate-500 block">Modelo Origem</span><strong id="sum-model" class="text-white font-mono">-</strong></div>
@@ -714,7 +733,6 @@
                         </div>
                     </div>
 
-                    <!-- Novo Firewall e Ajustes -->
                     <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-server text-emerald-400"></i>
@@ -860,7 +878,6 @@ get system ha status</pre>
                         </div>
                     </div>
 
-                    <!-- Atalhos de Portas -->
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs text-slate-500">Atalhos:</span>
                         <button type="button" onclick="applyPortPreset('80, 443', 'tcp')" class="px-2.5 py-1 rounded-lg bg-noc-card hover:bg-slate-800 border border-noc-border text-xs text-slate-300 transition">Web (80, 443)</button>
@@ -903,7 +920,6 @@ get system ha status</pre>
                         </button>
                     </div>
 
-                    <!-- Aviso / Resultados do Teste Real -->
                     <div id="port-test-notice" class="hidden p-3.5 rounded-xl text-xs flex items-start gap-2.5"></div>
                     <div id="port-test-results" class="hidden overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -920,7 +936,6 @@ get system ha status</pre>
                         </table>
                     </div>
 
-                    <!-- Código pronto do backend Vercel (api/check-port.js) -->
                     <div id="api-code-panel" class="hidden bg-noc-bg border border-noc-border rounded-xl overflow-hidden">
                         <div class="px-4 py-2.5 bg-noc-card/60 border-b border-noc-border flex items-center justify-between">
                             <span class="text-xs font-mono text-sky-400 font-semibold">api/check-port.js (Criar no GitHub para a Vercel)</span>
@@ -931,7 +946,6 @@ get system ha status</pre>
                         <pre id="vercel-api-source" class="p-4 text-[11px] sm:text-xs font-mono text-slate-300 overflow-x-auto leading-relaxed max-h-72"></pre>
                     </div>
 
-                    <!-- Comandos CLI Prontos para Teste de Portas -->
                     <div id="port-cli-box" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-4 pt-2 border-t border-noc-border">
                         <div class="bg-noc-bg border border-noc-border rounded-xl overflow-hidden flex flex-col">
                             <div class="px-3.5 py-2 border-b border-noc-border flex items-center justify-between bg-noc-card/50">
@@ -959,7 +973,6 @@ get system ha status</pre>
 
                 <!-- 2. Consulta DNS Online + 3. Calculadora IPv4 -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <!-- Consulta DNS Online -->
                     <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-globe text-sky-400"></i>
@@ -985,7 +998,6 @@ get system ha status</pre>
                         </div>
                     </div>
 
-                    <!-- Calculadora de Sub-rede IPv4 + Objeto FortiGate -->
                     <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-calculator text-emerald-400"></i>
@@ -1052,7 +1064,6 @@ get system ha status</pre>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Formulário Novo Usuário -->
                     <div class="bg-noc-panel border border-noc-border rounded-2xl p-5 sm:p-6 shadow-xl h-fit">
                         <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
                             <i class="fa-solid fa-user-plus text-purple-400"></i>
@@ -1088,7 +1099,6 @@ get system ha status</pre>
                         </form>
                     </div>
 
-                    <!-- Tabela de Usuários -->
                     <div class="lg:col-span-2 bg-noc-panel border border-noc-border rounded-2xl p-5 sm:p-6 shadow-xl overflow-hidden">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -1178,7 +1188,7 @@ get system ha status</pre>
     </div>
 
     <!-- =========================================================
-         MODAL: CONFIRMAÇÃO GENÉRICA (SEM confirm() NATIVO)
+         MODAL: CONFIRMAÇÃO GENÉRICA
          ========================================================= -->
     <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-sm bg-noc-panel border border-noc-border rounded-2xl p-6 shadow-2xl animate-fade-in">
@@ -1213,9 +1223,12 @@ get system ha status</pre>
 
         // Estado global
         let useCloudDB = false;
+        let lastCloudError = '';
+        let fbApp = null;
         let fbAuth = null;
         let fbDb = null;
         let fsMod = null;
+        let unsubUsers = null;
         let appId = typeof __app_id !== 'undefined' ? __app_id : 'fortiops-cli-prod';
         let usersList = [];
         let currentUser = null;
@@ -1345,16 +1358,37 @@ get system ha status</pre>
             } catch (e) { /* ignore */ }
         }
 
-        async function initDatabase() {
+        function translateFirebaseError(err) {
+            const code = String(err?.code || '').toLowerCase();
+            const msg = String(err?.message || err || '');
+
+            if (code.includes('operation-not-allowed') || code.includes('admin-restricted-operation') || code.includes('configuration-not-found')) {
+                return `Login Anônimo desativado no Firebase (${code}). Vá em Segurança → Authentication → Método de login e ative "Anônimo".`;
+            }
+            if (code.includes('permission-denied') || msg.toLowerCase().includes('missing or insufficient permissions')) {
+                return `Permissão negada no Firestore (${code || 'permission-denied'}). Vá em Firestore Database → Regras, cole a regra e clique em PUBLICAR.`;
+            }
+            if (code.includes('not-found') || msg.toLowerCase().includes('does not exist')) {
+                return `Banco Firestore "(default)" não encontrado. Vá em Bancos de dados → Firestore Database → Criar banco de dados.`;
+            }
+            if (msg.includes('Timeout')) {
+                return 'Tempo limite excedido ao conectar ao Firebase (15s). Verifique se o Firestore foi criado ou se a rede/firewall bloqueia firestore.googleapis.com.';
+            }
+            return `Erro ao conectar ao Firebase: ${code ? '[' + code + '] ' : ''}${msg}`;
+        }
+
+        async function initDatabase(isRetry = false) {
             const cfg = getSafeFirebaseConfig();
             if (!cfg) {
-                activateLocalMode();
+                activateLocalMode('Nenhuma configuração Firebase definida.');
                 return;
             }
 
             try {
-                document.getElementById('loading-status-text').textContent = 'Conectando ao banco na nuvem...';
-                const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 8000));
+                if (!isRetry) {
+                    document.getElementById('loading-status-text').textContent = 'Conectando ao banco na nuvem...';
+                }
+                const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 15000));
 
                 await Promise.race([
                     (async () => {
@@ -1362,22 +1396,35 @@ get system ha status</pre>
                         const authMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
                         fsMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
 
-                        const app = appMod.initializeApp(cfg);
-                        fbAuth = authMod.getAuth(app);
-                        fbDb = fsMod.getFirestore(app);
+                        if (!fbApp) {
+                            const existing = appMod.getApps ? appMod.getApps() : [];
+                            fbApp = existing.length ? existing[0] : appMod.initializeApp(cfg);
+                        }
+                        fbAuth = authMod.getAuth(fbApp);
 
-                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        // Long polling evita travamento atrás de firewalls corporativos / proxy SSL
+                        if (!fbDb) {
                             try {
-                                await authMod.signInWithCustomToken(fbAuth, __initial_auth_token);
+                                fbDb = fsMod.initializeFirestore(fbApp, { experimentalForceLongPolling: true });
                             } catch {
+                                fbDb = fsMod.getFirestore(fbApp);
+                            }
+                        }
+
+                        if (!fbAuth.currentUser) {
+                            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                                try {
+                                    await authMod.signInWithCustomToken(fbAuth, __initial_auth_token);
+                                } catch {
+                                    await authMod.signInAnonymously(fbAuth);
+                                }
+                            } else {
                                 await authMod.signInAnonymously(fbAuth);
                             }
-                        } else {
-                            await authMod.signInAnonymously(fbAuth);
                         }
 
                         const colRef = fsMod.collection(fbDb, 'artifacts', appId, 'public', 'data', 'fortiops_users');
-                        const snap = await fsMod.getDocs(colRef);
+                        let snap = await fsMod.getDocs(colRef);
                         if (snap.empty) {
                             await fsMod.addDoc(colRef, {
                                 name: DEFAULT_ADMIN.name,
@@ -1387,26 +1434,55 @@ get system ha status</pre>
                                 active: true,
                                 createdAt: new Date().toISOString()
                             });
+                            snap = await fsMod.getDocs(colRef);
                         }
 
                         useCloudDB = true;
-                        fsMod.onSnapshot(colRef, (snapshot) => {
-                            usersList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                            onUsersUpdated();
-                        });
+                        lastCloudError = '';
+                        usersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                        onUsersUpdated();
+
+                        if (unsubUsers) {
+                            try { unsubUsers(); } catch {}
+                        }
+                        unsubUsers = fsMod.onSnapshot(
+                            colRef,
+                            (snapshot) => {
+                                usersList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                                onUsersUpdated();
+                            },
+                            (snapErr) => {
+                                console.warn('Erro no listener Firestore:', snapErr);
+                                activateLocalMode(translateFirebaseError(snapErr));
+                            }
+                        );
+
+                        if (isRetry) {
+                            showToast('Conectado ao Firebase (Nuvem Sincronizada)!', 'success');
+                        }
                     })(),
                     timeoutPromise
                 ]);
             } catch (err) {
-                console.warn('Fallback para modo local:', err.message);
-                activateLocalMode();
+                console.warn('Fallback para modo local:', err);
+                const reason = translateFirebaseError(err);
+                activateLocalMode(reason);
+                if (isRetry) {
+                    showToast('Ainda não foi possível conectar ao Firebase.', 'error');
+                }
             }
 
             showLoginScreen();
         }
 
-        function activateLocalMode() {
+        async function retryCloudConnection() {
+            showToast('Tentando conectar ao Firebase...', 'info');
+            await initDatabase(true);
+        }
+
+        function activateLocalMode(reason = '') {
             useCloudDB = false;
+            lastCloudError = reason;
             usersList = loadLocalUsers();
             onUsersUpdated();
             showLoginScreen();
@@ -1430,9 +1506,29 @@ get system ha status</pre>
                 }
             }
 
+            // Atualiza banners de diagnóstico do Firebase
+            const loginDiag = document.getElementById('login-cloud-diag');
+            const loginDiagMsg = document.getElementById('login-cloud-diag-msg');
+            const homeDiag = document.getElementById('home-cloud-diag');
+            const homeDiagMsg = document.getElementById('home-cloud-diag-msg');
+
+            if (!useCloudDB && lastCloudError) {
+                if (loginDiag && loginDiagMsg) {
+                    loginDiagMsg.textContent = lastCloudError;
+                    loginDiag.classList.remove('hidden');
+                }
+                if (homeDiag && homeDiagMsg) {
+                    homeDiagMsg.textContent = lastCloudError;
+                    homeDiag.classList.remove('hidden');
+                }
+            } else {
+                if (loginDiag) loginDiag.classList.add('hidden');
+                if (homeDiag) homeDiag.classList.add('hidden');
+            }
+
             // Mantém currentUser sincronizado
             if (currentUser) {
-                const updated = usersList.find(u => u.id === currentUser.id);
+                const updated = usersList.find(u => u.id === currentUser.id) || usersList.find(u => u.username === currentUser.username);
                 if (updated) currentUser = updated;
             }
 
@@ -1819,7 +1915,6 @@ get system ha status</pre>
             const alertBox = document.getElementById('conf-parse-alert');
             alertBox.classList.add('hidden');
 
-            // Detecta backup criptografado
             if (!text.includes('config system') && (text.includes('#config-file-ver=') || text.includes('FGT') === false)) {
                 alertBox.className = 'p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-start gap-2.5';
                 alertBox.innerHTML = '<i class="fa-solid fa-lock mt-0.5"></i><span>Este arquivo parece estar <strong>criptografado</strong> ou não é um backup FortiGate válido. Exporte o backup em texto plano (desmarque "Encrypt configuration file").</span>';
@@ -1830,7 +1925,6 @@ get system ha status</pre>
             loadedConfRaw = text;
             document.getElementById('conf-filename-label').textContent = filename;
 
-            // Header: #config-version=FGT60F-7.2.5-FW-build1517-230606:opmode=0:vdom=0:user=admin
             const headerMatch = text.match(/#config-version=([^-]+)-([^-]+)-FW-build(\d+)/i);
             const model = headerMatch ? headerMatch[1] : 'Não identificado';
             const version = headerMatch ? `v${headerMatch[2]}` : 'Não identificada';
@@ -1839,7 +1933,6 @@ get system ha status</pre>
             const hostMatch = text.match(/config system global[\s\S]*?set hostname\s+"?([^"\r\n]+)"?/i);
             const hostname = hostMatch ? hostMatch[1] : 'Não definido';
 
-            // Extrair interfaces de config system interface
             const ifaces = [];
             const ifaceBlockMatch = text.match(/config system interface([\s\S]*?)\nend/);
             if (ifaceBlockMatch) {
@@ -1858,7 +1951,6 @@ get system ha status</pre>
                 }
             }
 
-            // Recursos detectados
             const features = [];
             if (/config system ha/i.test(text)) features.push('HA / Cluster');
             if (/config system sdwan/i.test(text)) features.push('SD-WAN');
@@ -1913,8 +2005,7 @@ get system ha status</pre>
             }
             dl.innerHTML = suggestions.map(s => `<option value="${s}">`).join('');
 
-            list.innerHTML = loadedConfMeta.ifaces.map((iface, idx) => {
-                // Sugestão inteligente básica
+            list.innerHTML = loadedConfMeta.ifaces.map((iface) => {
                 let suggested = iface.name;
                 if (targetModel === 'FG-100F' && iface.name === 'internal') suggested = 'port1';
                 if (targetModel === 'FG-200F' && iface.name === 'wan1') suggested = 'port1';
@@ -1965,7 +2056,6 @@ get system ha status</pre>
             let output = loadedConfRaw;
             const changes = [];
 
-            // Coletar mapeamentos de interfaces que realmente mudaram
             const mappings = [];
             document.querySelectorAll('.iface-map-row').forEach(row => {
                 const from = row.querySelector('.map-from').value.trim();
@@ -1975,7 +2065,6 @@ get system ha status</pre>
                 }
             });
 
-            // Substituição em 2 fases (evita colisão port1 <-> port2)
             let ifaceReplaceCount = 0;
             mappings.forEach(m => {
                 const escaped = m.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -1992,32 +2081,27 @@ get system ha status</pre>
             });
             if (mappings.length) changes.push(`${mappings.length} interface(s) mapeada(s) (${ifaceReplaceCount} ocorrências)`);
 
-            // Hostname
             const newHost = document.getElementById('target-hostname').value.trim();
             if (newHost) {
                 output = output.replace(/(set hostname\s+)"?[^"\r\n]+"?/i, `$1"${newHost}"`);
                 changes.push(`Hostname → ${newHost}`);
             }
 
-            // Remover HA
             if (document.getElementById('opt-remove-ha').checked) {
                 output = output.replace(/config system ha[\s\S]*?\nend\r?\n?/gi, '');
                 changes.push('Bloco HA removido');
             }
 
-            // Remover UUID
             if (document.getElementById('opt-remove-uuid').checked) {
                 output = output.replace(/^\s*set uuid\s+[^\r\n]+\r?\n/gm, '');
                 changes.push('UUIDs removidos');
             }
 
-            // Remover virtual-switch
             if (document.getElementById('opt-replace-vswitch').checked) {
                 output = output.replace(/config system virtual-switch[\s\S]*?\nend\r?\n?/gi, '');
                 changes.push('Virtual-switch removido');
             }
 
-            // Sobrescrever IP mgmt
             if (document.getElementById('opt-override-mgmt').checked) {
                 const mgmtIp = document.getElementById('mgmt-ip').value.trim();
                 const mgmtMask = document.getElementById('mgmt-mask').value.trim() || '255.255.255.0';
@@ -2030,7 +2114,6 @@ get system ha status</pre>
             document.getElementById('troca-audit-summary').innerHTML =
                 `<span class="text-emerald-400 font-semibold"><i class="fa-solid fa-check-double mr-1"></i>Conversão concluída:</span> ${changes.length ? changes.join(' • ') : 'Sem alterações estruturais'}`;
 
-            // Download do arquivo
             const targetModel = document.getElementById('target-model').value;
             const finalName = `${newHost || loadedConfMeta.hostname}_${targetModel}_migrado.conf`;
             const blob = new Blob([output], { type: 'text/plain;charset=utf-8' });
@@ -2147,7 +2230,6 @@ function testTcp(host, port, timeout = 2500) {
 
     socket.setTimeout(timeout);
     socket.on('connect', () => {
-      // Aguarda brevemente por um banner (ex: SSH/SMTP)
       setTimeout(() => done('ABERTA', banner || 'Handshake TCP concluído'), 250);
     });
     socket.on('data', (chunk) => {
@@ -2256,7 +2338,6 @@ module.exports = async (req, res) => {
             }
             box.classList.remove('hidden');
 
-            // FortiGate CLI
             const fgtLines = [];
             ports.forEach(p => {
                 if (proto === 'tcp' || proto === 'both') fgtLines.push(`execute telnet ${host} ${p}`);
@@ -2264,7 +2345,6 @@ module.exports = async (req, res) => {
             });
             document.getElementById('port-cli-fgt').textContent = fgtLines.join('\n');
 
-            // PowerShell
             const psLines = [];
             ports.forEach(p => {
                 if (proto === 'tcp' || proto === 'both') psLines.push(`Test-NetConnection -ComputerName ${host} -Port ${p}`);
@@ -2272,7 +2352,6 @@ module.exports = async (req, res) => {
             });
             document.getElementById('port-cli-ps').textContent = psLines.join('\n');
 
-            // Linux nc
             const lxLines = [];
             ports.forEach(p => {
                 if (proto === 'tcp' || proto === 'both') lxLines.push(`nc -zv -w 3 ${host} ${p}`);
@@ -2421,7 +2500,6 @@ module.exports = async (req, res) => {
         // REGISTRO DE EVENTOS E INICIALIZAÇÃO
         // =============================================================
         function bindEvents() {
-            // Login
             document.getElementById('toggle-login-pwd').addEventListener('click', () => {
                 const inp = document.getElementById('login-password');
                 const icon = document.querySelector('#toggle-login-pwd i');
@@ -2456,7 +2534,6 @@ module.exports = async (req, res) => {
                 enterApp(found);
             });
 
-            // Logout
             document.getElementById('btn-logout').addEventListener('click', () => {
                 currentUser = null;
                 document.getElementById('app-screen').classList.add('hidden');
@@ -2464,7 +2541,6 @@ module.exports = async (req, res) => {
                 document.getElementById('login-screen').classList.remove('hidden');
             });
 
-            // Navegação Sidebar
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.addEventListener('click', () => switchTab(btn.dataset.tab));
             });
@@ -2475,7 +2551,6 @@ module.exports = async (req, res) => {
             document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
             document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
 
-            // Modais de Senha e Confirmação
             document.getElementById('btn-open-change-pwd').addEventListener('click', openChangePasswordModal);
             document.getElementById('change-pwd-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
@@ -2512,7 +2587,6 @@ module.exports = async (req, res) => {
                 if (cb) await cb();
             });
 
-            // Criar Usuário
             document.getElementById('create-user-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const name = document.getElementById('new-user-name').value.trim();
@@ -2536,7 +2610,6 @@ module.exports = async (req, res) => {
                 showToast(`Usuário "${username}" cadastrado com sucesso!`);
             });
 
-            // Troubleshooting
             document.querySelectorAll('.ts-input').forEach(el => {
                 el.addEventListener('input', generateTroubleshooting);
                 el.addEventListener('change', generateTroubleshooting);
@@ -2558,7 +2631,6 @@ module.exports = async (req, res) => {
                 generateTroubleshooting();
             });
 
-            // Troca de Firewall
             renderChecklist();
             document.getElementById('btn-reset-checklist').addEventListener('click', () => {
                 try { localStorage.removeItem(LOCAL_CHECKLIST_KEY); } catch (e) {}
@@ -2580,7 +2652,6 @@ module.exports = async (req, res) => {
             document.getElementById('btn-add-custom-map').addEventListener('click', addCustomMappingRow);
             document.getElementById('btn-generate-conf').addEventListener('click', generateAndDownloadConf);
 
-            // Portas & Ferramentas
             document.getElementById('vercel-api-source').textContent = VERCEL_API_CODE;
             document.getElementById('btn-toggle-api-code').addEventListener('click', () => {
                 document.getElementById('api-code-panel').classList.toggle('hidden');
