@@ -1199,10 +1199,17 @@ get system ha status</pre>
          ========================================================= -->
     <script>
         // =============================================================
-        // CONFIGURAÇÃO OPCIONAL DO FIREBASE (PARA SINCRONIZAR NA VERCEL)
-        // Substitua null pelo objeto firebaseConfig do seu projeto Firebase
+        // CONFIGURAÇÃO DO FIREBASE (BANCO DE DADOS NA NUVEM)
         // =============================================================
-        const CUSTOM_FIREBASE_CONFIG = null;
+        const CUSTOM_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBEEj_fJEGWaYvCImeyd7rIJkTmrZcEfTw",
+            authDomain: "fortiops.firebaseapp.com",
+            projectId: "fortiops",
+            storageBucket: "fortiops.firebasestorage.app",
+            messagingSenderId: "587852482853",
+            appId: "1:587852482853:web:1371300cfeab83ce5672cc",
+            measurementId: "G-JT2ZZH0EZ3"
+        };
 
         // Estado global
         let useCloudDB = false;
@@ -1347,7 +1354,7 @@ get system ha status</pre>
 
             try {
                 document.getElementById('loading-status-text').textContent = 'Conectando ao banco na nuvem...';
-                const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 4500));
+                const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 8000));
 
                 await Promise.race([
                     (async () => {
