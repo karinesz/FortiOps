@@ -45,18 +45,56 @@
     </script>
 
     <style>
-        /* Variáveis de Tema (Modo Claro padrão em :root, Modo Escuro em html.dark) */
+        /* Variáveis de Tema (Modo Claro em :root, Modo Escuro em html.dark) */
         :root {
             --noc-bg: #F1F5F9;
             --noc-panel: #FFFFFF;
             --noc-card: #F8FAFC;
             --noc-border: #CBD5E1;
+            --noc-divider: rgba(15, 23, 42, 0.08);
         }
         html.dark {
             --noc-bg: #090D16;
             --noc-panel: #111827;
             --noc-card: #161F30;
             --noc-border: #26334A;
+            --noc-divider: rgba(148, 163, 184, 0.12);
+        }
+
+        /* Linhas divisórias mais sutis e transparentes nas abas de ferramentas */
+        .tab-divider {
+            border-color: var(--noc-divider) !important;
+        }
+        .tab-content > div.border-b,
+        #sidebar .border-b,
+        #sidebar .border-t {
+            border-color: var(--noc-divider);
+        }
+
+        /* Estado minimizado do menu lateral (Desktop) */
+        @media (min-width: 1024px) {
+            #sidebar.sidebar-collapsed {
+                width: 5.25rem;
+            }
+            #sidebar.sidebar-collapsed .sidebar-text,
+            #sidebar.sidebar-collapsed .sidebar-section-title,
+            #sidebar.sidebar-collapsed .sidebar-badge {
+                display: none !important;
+            }
+            #sidebar.sidebar-collapsed .sidebar-header {
+                flex-direction: column;
+                gap: 0.75rem;
+                padding: 1rem 0.75rem;
+            }
+            #sidebar.sidebar-collapsed .nav-btn {
+                justify-content: center;
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+            }
+            #sidebar.sidebar-collapsed .sidebar-footer-row {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
         }
 
         ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -158,7 +196,7 @@
                 <span id="login-error-msg">Usuário ou senha inválidos.</span>
             </div>
 
-            <!-- Diagnóstico de Conexão Nuvem na Tela de Login (se cair em Modo Local) -->
+            <!-- Diagnóstico de Conexão Nuvem na Tela de Login -->
             <div id="login-cloud-diag" class="hidden mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                     <span class="font-semibold flex items-center gap-1.5"><i class="fa-solid fa-cloud-slash"></i> Modo Local Ativo</span>
@@ -215,7 +253,7 @@
     <div id="app-screen" class="hidden min-h-screen flex flex-col lg:flex-row">
 
         <!-- Cabeçalho Mobile -->
-        <header class="lg:hidden bg-noc-panel border-b border-noc-border px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+        <header class="lg:hidden bg-noc-panel border-b tab-divider px-4 py-3 flex items-center justify-between sticky top-0 z-30">
             <button type="button" onclick="switchTab('inicio')" title="Ir para a Página Inicial" class="flex items-center gap-2.5 text-left hover:opacity-85 transition cursor-pointer focus:outline-none">
                 <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-forti-red to-forti-orange flex items-center justify-center">
                     <i class="fa-solid fa-terminal text-white text-sm"></i>
@@ -237,17 +275,21 @@
         <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-30 lg:hidden"></div>
 
         <!-- SIDEBAR DE NAVEGAÇÃO -->
-        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-noc-panel border-r border-noc-border flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
-            <!-- Logo Desktop -->
-            <div class="p-5 border-b border-noc-border flex items-center justify-between">
-                <button type="button" onclick="switchTab('inicio')" title="Ir para a Página Inicial" class="flex items-center gap-3 text-left hover:opacity-85 transition cursor-pointer focus:outline-none">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-forti-red to-forti-orange flex items-center justify-center shadow-md shadow-forti-red/20">
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-noc-panel border-r border-noc-border flex flex-col transform -translate-x-full lg:translate-x-0 transition-all duration-200 ease-in-out shrink-0">
+            <!-- Logo Desktop + Botão Minimizar/Expandir -->
+            <div class="sidebar-header p-5 border-b tab-divider flex items-center justify-between gap-2">
+                <button type="button" onclick="switchTab('inicio')" title="Ir para a Página Inicial" class="flex items-center gap-3 text-left hover:opacity-85 transition cursor-pointer focus:outline-none min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-forti-red to-forti-orange flex items-center justify-center shadow-md shadow-forti-red/20 shrink-0">
                         <i class="fa-solid fa-terminal text-white text-lg"></i>
                     </div>
-                    <div>
-                        <h1 class="text-lg font-bold text-white leading-tight">FortiOps <span class="text-forti-red">CLI</span></h1>
-                        <p class="text-[11px] font-mono text-slate-400">FortiOS Toolbox</p>
+                    <div class="sidebar-text min-w-0">
+                        <h1 class="text-lg font-bold text-white leading-tight truncate">FortiOps <span class="text-forti-red">CLI</span></h1>
+                        <p class="text-[11px] font-mono text-slate-400 truncate">FortiOS Toolbox</p>
                     </div>
+                </button>
+                <button type="button" id="btn-toggle-sidebar" title="Minimizar menu lateral"
+                    class="hidden lg:flex items-center justify-center w-8 h-8 rounded-lg bg-noc-card hover:bg-slate-800 border border-noc-border/60 text-slate-400 hover:text-white transition shrink-0">
+                    <i id="sidebar-toggle-icon" class="fa-solid fa-angles-left text-xs"></i>
                 </button>
                 <button id="close-sidebar-btn" class="lg:hidden p-1.5 text-slate-400 hover:text-white">
                     <i class="fa-solid fa-xmark text-lg"></i>
@@ -255,86 +297,86 @@
             </div>
 
             <!-- Menu de Navegação -->
-            <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
-                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Navegação</p>
+            <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto overflow-x-hidden">
+                <p class="sidebar-section-title px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Navegação</p>
 
-                <button data-tab="inicio" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
+                <button data-tab="inicio" title="Início" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
                     <span class="flex items-center gap-3 min-w-0">
                         <i class="fa-solid fa-house w-4 text-center shrink-0"></i>
-                        <span class="truncate">Início</span>
+                        <span class="sidebar-text truncate">Início</span>
                     </span>
                 </button>
 
-                <p class="px-3 pt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Operações</p>
+                <p class="sidebar-section-title px-3 pt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Operações</p>
 
-                <button data-tab="troubleshooting" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
+                <button data-tab="troubleshooting" title="Testes & Troubleshooting" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
                     <span class="flex items-center gap-3 min-w-0">
                         <i class="fa-solid fa-stethoscope w-4 text-center shrink-0"></i>
-                        <span class="truncate">Testes &amp; Troubleshooting</span>
+                        <span class="sidebar-text truncate">Testes &amp; Troubleshooting</span>
                     </span>
                 </button>
 
-                <button data-tab="troca" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
+                <button data-tab="troca" title="Troca de Firewall" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
                     <span class="flex items-center gap-3 min-w-0">
                         <i class="fa-solid fa-arrows-rotate w-4 text-center shrink-0"></i>
-                        <span class="truncate">Troca de Firewall</span>
+                        <span class="sidebar-text truncate">Troca de Firewall</span>
                     </span>
                 </button>
 
-                <button data-tab="portas" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
+                <button data-tab="portas" title="Portas & Ferramentas" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
                     <span class="flex items-center gap-3 min-w-0">
                         <i class="fa-solid fa-plug-circle-check w-4 text-center shrink-0"></i>
-                        <span class="truncate">Portas &amp; Ferramentas</span>
+                        <span class="sidebar-text truncate">Portas &amp; Ferramentas</span>
                     </span>
                 </button>
 
-                <button data-tab="sdwan" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-400 hover:bg-noc-card hover:text-slate-200">
+                <button data-tab="sdwan" title="SD-WAN (Em breve)" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-400 hover:bg-noc-card hover:text-slate-200">
                     <span class="flex items-center gap-3 min-w-0">
                         <i class="fa-solid fa-network-wired w-4 text-center shrink-0"></i>
-                        <span class="truncate">SD-WAN</span>
+                        <span class="sidebar-text truncate">SD-WAN</span>
                     </span>
-                    <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 shrink-0">Em breve</span>
+                    <span class="sidebar-badge text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 shrink-0">Em breve</span>
                 </button>
 
-                <button data-tab="autenticacoes" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-400 hover:bg-noc-card hover:text-slate-200">
+                <button data-tab="autenticacoes" title="Autenticações (Em breve)" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-400 hover:bg-noc-card hover:text-slate-200">
                     <span class="flex items-center gap-3 min-w-0">
                         <i class="fa-solid fa-key w-4 text-center shrink-0"></i>
-                        <span class="truncate">Autenticações</span>
+                        <span class="sidebar-text truncate">Autenticações</span>
                     </span>
-                    <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 shrink-0">Em breve</span>
+                    <span class="sidebar-badge text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 shrink-0">Em breve</span>
                 </button>
 
                 <!-- Seção Administrativa -->
-                <div id="admin-nav-section" class="hidden pt-4 mt-4 border-t border-noc-border">
-                    <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Administração</p>
-                    <button data-tab="usuarios" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
+                <div id="admin-nav-section" class="hidden pt-4 mt-4 border-t tab-divider">
+                    <p class="sidebar-section-title px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Administração</p>
+                    <button data-tab="usuarios" title="Gestão de Usuários" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
                         <span class="flex items-center gap-3 min-w-0">
                             <i class="fa-solid fa-users-gear w-4 text-center shrink-0"></i>
-                            <span class="truncate">Gestão de Usuários</span>
+                            <span class="sidebar-text truncate">Gestão de Usuários</span>
                         </span>
                     </button>
                 </div>
 
                 <!-- Seção Conta / Configurações do Usuário -->
-                <div class="pt-4 mt-4 border-t border-noc-border">
-                    <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Conta</p>
-                    <button data-tab="conta" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
+                <div class="pt-4 mt-4 border-t tab-divider">
+                    <p class="sidebar-section-title px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Conta</p>
+                    <button data-tab="conta" title="Configurações do Usuário" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
                         <span class="flex items-center gap-3 min-w-0">
                             <i class="fa-solid fa-user-gear w-4 text-center shrink-0"></i>
-                            <span class="truncate">Configurações do Usuário</span>
+                            <span class="sidebar-text truncate">Configurações do Usuário</span>
                         </span>
                     </button>
                 </div>
             </nav>
 
             <!-- Rodapé do Usuário Logado -->
-            <div class="p-4 border-t border-noc-border bg-noc-bg/40">
-                <div class="flex items-center justify-between gap-2">
+            <div class="p-4 border-t tab-divider bg-noc-bg/40">
+                <div class="sidebar-footer-row flex items-center justify-between gap-2">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="w-9 h-9 rounded-xl bg-noc-card border border-noc-border flex items-center justify-center text-forti-orange font-bold text-sm shrink-0" id="sidebar-user-avatar">
                             AD
                         </div>
-                        <div class="min-w-0">
+                        <div class="sidebar-text min-w-0">
                             <p id="sidebar-user-name" class="text-sm font-semibold text-white truncate">Administrador</p>
                             <p id="sidebar-user-role" class="text-xs text-slate-400 truncate">Administrador</p>
                         </div>
@@ -417,7 +459,7 @@
                                     Gerador dinâmico de comandos CLI: Packet Sniffer, Debug Flow, Tabela de Sessões, Ping/Tracert com source e Rotas.
                                 </p>
                             </div>
-                            <div class="mt-4 pt-3 border-t border-noc-border/60 flex items-center justify-between text-xs font-medium text-slate-300 group-hover:text-white">
+                            <div class="mt-4 pt-3 border-t tab-divider flex items-center justify-between text-xs font-medium text-slate-300 group-hover:text-white">
                                 <span>Abrir ferramenta</span>
                                 <i class="fa-solid fa-arrow-right text-forti-orange group-hover:translate-x-1 transition"></i>
                             </div>
@@ -437,7 +479,7 @@
                                     Checklist em 3 fases, parser de backup <code class="font-mono text-slate-300">.conf</code>, mapeamento seguro de interfaces sem colisões e comandos pós-restore.
                                 </p>
                             </div>
-                            <div class="mt-4 pt-3 border-t border-noc-border/60 flex items-center justify-between text-xs font-medium text-slate-300 group-hover:text-white">
+                            <div class="mt-4 pt-3 border-t tab-divider flex items-center justify-between text-xs font-medium text-slate-300 group-hover:text-white">
                                 <span>Iniciar migração</span>
                                 <i class="fa-solid fa-arrow-right text-sky-400 group-hover:translate-x-1 transition"></i>
                             </div>
@@ -457,7 +499,7 @@
                                     Verificador real de portas TCP/UDP no servidor, Consulta DNS online em tempo real e Calculadora IPv4 com objeto CLI.
                                 </p>
                             </div>
-                            <div class="mt-4 pt-3 border-t border-noc-border/60 flex items-center justify-between text-xs font-medium text-slate-300 group-hover:text-white">
+                            <div class="mt-4 pt-3 border-t tab-divider flex items-center justify-between text-xs font-medium text-slate-300 group-hover:text-white">
                                 <span>Abrir utilitários</span>
                                 <i class="fa-solid fa-arrow-right text-amber-400 group-hover:translate-x-1 transition"></i>
                             </div>
@@ -477,7 +519,7 @@
                                     Templates e diagnósticos para Performance SLAs, regras SD-WAN, membros de zona e verificação de health-check.
                                 </p>
                             </div>
-                            <div class="mt-4 pt-3 border-t border-noc-border/60 flex items-center justify-between text-xs font-medium text-slate-400">
+                            <div class="mt-4 pt-3 border-t tab-divider flex items-center justify-between text-xs font-medium text-slate-400">
                                 <span>Ver detalhes</span>
                                 <i class="fa-solid fa-clock text-slate-500"></i>
                             </div>
@@ -497,7 +539,7 @@
                                     Comandos para testes de LDAP, RADIUS, FSSO, SSL-VPN e SAML com debugs direcionados para autenticação.
                                 </p>
                             </div>
-                            <div class="mt-4 pt-3 border-t border-noc-border/60 flex items-center justify-between text-xs font-medium text-slate-400">
+                            <div class="mt-4 pt-3 border-t tab-divider flex items-center justify-between text-xs font-medium text-slate-400">
                                 <span>Ver detalhes</span>
                                 <i class="fa-solid fa-clock text-slate-500"></i>
                             </div>
@@ -517,7 +559,7 @@
                                     Cadastre analistas e administradores, gerencie permissões, redefina senhas e controle o acesso ao painel.
                                 </p>
                             </div>
-                            <div class="mt-4 pt-3 border-t border-noc-border/60 flex items-center justify-between text-xs font-medium text-slate-300 group-hover:text-white">
+                            <div class="mt-4 pt-3 border-t tab-divider flex items-center justify-between text-xs font-medium text-slate-300 group-hover:text-white">
                                 <span>Gerenciar equipe</span>
                                 <i class="fa-solid fa-arrow-right text-purple-400 group-hover:translate-x-1 transition"></i>
                             </div>
@@ -530,7 +572,7 @@
                  ABA 1: TESTES & TROUBLESHOOTING
                  ===================================================== -->
             <section id="tab-troubleshooting" class="tab-content hidden max-w-6xl mx-auto space-y-6 animate-fade-in">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-noc-border">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b tab-divider">
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-forti-red animate-pulse"></span>
@@ -621,7 +663,7 @@
 
                     <!-- 1. Packet Sniffer -->
                     <div class="bg-noc-panel border border-noc-border rounded-2xl overflow-hidden shadow-lg flex flex-col">
-                        <div class="px-5 py-3.5 border-b border-noc-border flex items-center justify-between bg-noc-card/50">
+                        <div class="px-5 py-3.5 border-b tab-divider flex items-center justify-between bg-noc-card/50">
                             <div class="flex items-center gap-2.5">
                                 <i class="fa-solid fa-wave-square text-forti-orange"></i>
                                 <h3 class="text-sm font-bold text-white">Packet Sniffer</h3>
@@ -635,19 +677,17 @@
 
                     <!-- 2. Debug Flow -->
                     <div class="bg-noc-panel border border-noc-border rounded-2xl overflow-hidden shadow-lg flex flex-col">
-                        <div class="px-5 py-3.5 border-b border-noc-border flex items-center justify-between bg-noc-card/50">
+                        <div class="px-5 py-3.5 border-b tab-divider flex items-center justify-between bg-noc-card/50">
                             <div class="flex items-center gap-2.5">
                                 <i class="fa-solid fa-bug text-forti-red"></i>
                                 <h3 class="text-sm font-bold text-white">Debug Flow</h3>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <button onclick="copyCode('out-debug')" class="px-3 py-1 rounded-lg bg-noc-bg hover:bg-slate-800 border border-noc-border text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5">
-                                    <i class="fa-regular fa-copy"></i><span>Copiar</span>
-                                </button>
-                            </div>
+                            <button onclick="copyCode('out-debug')" class="px-3 py-1 rounded-lg bg-noc-bg hover:bg-slate-800 border border-noc-border text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i><span>Copiar</span>
+                            </button>
                         </div>
                         <pre id="out-debug" class="p-4 bg-noc-terminal text-emerald-400 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed flex-1"></pre>
-                        <div class="px-4 py-2.5 bg-red-500/5 border-t border-noc-border flex items-center justify-between gap-2">
+                        <div class="px-4 py-2.5 bg-red-500/5 border-t tab-divider flex items-center justify-between gap-2">
                             <code id="out-debug-stop" class="text-[11px] font-mono text-red-400 truncate">diagnose debug disable &amp;&amp; diagnose debug flow trace stop &amp;&amp; diagnose debug reset</code>
                             <button onclick="copyText('diagnose debug disable\ndiagnose debug flow trace stop\ndiagnose debug reset')" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-[11px] font-semibold text-red-300 shrink-0 transition">
                                 Parar Debug
@@ -657,7 +697,7 @@
 
                     <!-- 3. Tabela de Sessões -->
                     <div class="bg-noc-panel border border-noc-border rounded-2xl overflow-hidden shadow-lg flex flex-col">
-                        <div class="px-5 py-3.5 border-b border-noc-border flex items-center justify-between bg-noc-card/50">
+                        <div class="px-5 py-3.5 border-b tab-divider flex items-center justify-between bg-noc-card/50">
                             <div class="flex items-center gap-2.5">
                                 <i class="fa-solid fa-table-list text-sky-400"></i>
                                 <h3 class="text-sm font-bold text-white">Tabela de Sessões</h3>
@@ -671,7 +711,7 @@
 
                     <!-- 4. Consulta de Rota -->
                     <div id="card-route" class="bg-noc-panel border border-noc-border rounded-2xl overflow-hidden shadow-lg flex flex-col">
-                        <div class="px-5 py-3.5 border-b border-noc-border flex items-center justify-between bg-noc-card/50">
+                        <div class="px-5 py-3.5 border-b tab-divider flex items-center justify-between bg-noc-card/50">
                             <div class="flex items-center gap-2.5">
                                 <i class="fa-solid fa-route text-purple-400"></i>
                                 <h3 class="text-sm font-bold text-white">Consulta de Rota</h3>
@@ -685,7 +725,7 @@
 
                     <!-- 5. Ping com Source -->
                     <div id="card-ping" class="bg-noc-panel border border-noc-border rounded-2xl overflow-hidden shadow-lg flex flex-col">
-                        <div class="px-5 py-3.5 border-b border-noc-border flex items-center justify-between bg-noc-card/50">
+                        <div class="px-5 py-3.5 border-b tab-divider flex items-center justify-between bg-noc-card/50">
                             <div class="flex items-center gap-2.5">
                                 <i class="fa-solid fa-satellite-dish text-emerald-400"></i>
                                 <h3 class="text-sm font-bold text-white">Ping (com Option Source)</h3>
@@ -699,7 +739,7 @@
 
                     <!-- 6. Traceroute / Tracert com Source -->
                     <div id="card-tracert" class="bg-noc-panel border border-noc-border rounded-2xl overflow-hidden shadow-lg flex flex-col">
-                        <div class="px-5 py-3.5 border-b border-noc-border flex items-center justify-between bg-noc-card/50">
+                        <div class="px-5 py-3.5 border-b tab-divider flex items-center justify-between bg-noc-card/50">
                             <div class="flex items-center gap-2.5">
                                 <i class="fa-solid fa-diagram-project text-amber-400"></i>
                                 <h3 class="text-sm font-bold text-white">Traceroute / Tracert (com Option Source)</h3>
@@ -718,7 +758,7 @@
                  ABA 2: TROCA DE FIREWALL
                  ===================================================== -->
             <section id="tab-troca" class="tab-content hidden max-w-6xl mx-auto space-y-6 animate-fade-in">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-noc-border">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b tab-divider">
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
@@ -782,7 +822,7 @@
                                 <div><span class="text-slate-500 block">Hostname Atual</span><strong id="sum-hostname" class="text-white font-mono">-</strong></div>
                                 <div><span class="text-slate-500 block">Interfaces Detectadas</span><strong id="sum-ifaces-count" class="text-sky-400 font-mono">0</strong></div>
                             </div>
-                            <div class="pt-2 border-t border-noc-border">
+                            <div class="pt-2 border-t tab-divider">
                                 <span class="text-[11px] text-slate-500 block mb-1.5">Recursos detectados no backup:</span>
                                 <div id="sum-features" class="flex flex-wrap gap-1.5"></div>
                             </div>
@@ -821,7 +861,7 @@
                             <span id="firmware-warning-text"></span>
                         </div>
 
-                        <div class="space-y-2.5 pt-2 border-t border-noc-border">
+                        <div class="space-y-2.5 pt-2 border-t tab-divider">
                             <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
                                 <input type="checkbox" id="opt-remove-ha" class="rounded bg-noc-bg border-noc-border text-sky-400">
                                 <span>Remover bloco <code class="font-mono text-amber-300">config system ha</code> (útil para testar standalone antes do cluster)</span>
@@ -866,7 +906,7 @@
 
                     <div id="iface-mapping-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
 
-                    <div class="pt-4 border-t border-noc-border flex flex-wrap items-center justify-between gap-3">
+                    <div class="pt-4 border-t tab-divider flex flex-wrap items-center justify-between gap-3">
                         <div id="troca-audit-summary" class="text-xs text-slate-400"></div>
                         <div class="flex items-center gap-3">
                             <button id="btn-generate-conf" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-forti-red to-forti-orange hover:from-forti-redDark hover:to-orange-600 text-white text-sm font-semibold shadow-lg shadow-forti-red/20 transition flex items-center gap-2">
@@ -879,7 +919,7 @@
 
                 <!-- Comandos CLI Pós-Restore -->
                 <div class="bg-noc-panel border border-noc-border rounded-2xl overflow-hidden shadow-xl">
-                    <div class="px-5 py-3.5 border-b border-noc-border flex items-center justify-between bg-noc-card/50">
+                    <div class="px-5 py-3.5 border-b tab-divider flex items-center justify-between bg-noc-card/50">
                         <div class="flex items-center gap-2.5">
                             <i class="fa-solid fa-clipboard-check text-emerald-400"></i>
                             <h3 class="text-sm font-bold text-white">Comandos CLI de Auditoria Pós-Restore</h3>
@@ -912,7 +952,7 @@ get system ha status</pre>
                  ABA 3: PORTAS & FERRAMENTAS
                  ===================================================== -->
             <section id="tab-portas" class="tab-content hidden max-w-6xl mx-auto space-y-6 animate-fade-in">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-noc-border">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b tab-divider">
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
@@ -980,7 +1020,7 @@ get system ha status</pre>
                     <div id="port-test-results" class="hidden overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs sm:text-sm">
                             <thead>
-                                <tr class="border-b border-noc-border text-slate-400 uppercase text-[11px]">
+                                <tr class="border-b tab-divider text-slate-400 uppercase text-[11px]">
                                     <th class="py-2.5 px-3">Porta</th>
                                     <th class="py-2.5 px-3">Protocolo</th>
                                     <th class="py-2.5 px-3">Status</th>
@@ -988,41 +1028,41 @@ get system ha status</pre>
                                     <th class="py-2.5 px-3">Detalhe / Banner</th>
                                 </tr>
                             </thead>
-                            <tbody id="port-test-tbody" class="divide-y divide-noc-border/60 font-mono"></tbody>
+                            <tbody id="port-test-tbody" class="divide-y divide-noc-border/40 font-mono"></tbody>
                         </table>
                     </div>
 
                     <div id="api-code-panel" class="hidden bg-noc-bg border border-noc-border rounded-xl overflow-hidden">
-                        <div class="px-4 py-2.5 bg-noc-card/60 border-b border-noc-border flex items-center justify-between">
+                        <div class="px-4 py-2.5 bg-noc-card/60 border-b tab-divider flex items-center justify-between">
                             <span class="text-xs font-mono text-sky-400 font-semibold">api/check-port.js (Criar no GitHub para a Vercel)</span>
                             <button onclick="copyCode('vercel-api-source')" class="px-3 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-xs font-semibold text-sky-300 transition flex items-center gap-1.5">
                                 <i class="fa-regular fa-copy"></i><span>Copiar api/check-port.js</span>
                             </button>
                         </div>
-                        <pre id="vercel-api-source" class="p-4 text-[11px] sm:text-xs font-mono text-slate-300 overflow-x-auto leading-relaxed max-h-72"></pre>
+                        <pre id="vercel-api-source" class="p-4 bg-noc-terminal text-[11px] sm:text-xs font-mono text-slate-300 overflow-x-auto leading-relaxed max-h-72"></pre>
                     </div>
 
-                    <div id="port-cli-box" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-4 pt-2 border-t border-noc-border">
+                    <div id="port-cli-box" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-4 pt-2 border-t tab-divider">
                         <div class="bg-noc-bg border border-noc-border rounded-xl overflow-hidden flex flex-col">
-                            <div class="px-3.5 py-2 border-b border-noc-border flex items-center justify-between bg-noc-card/50">
+                            <div class="px-3.5 py-2 border-b tab-divider flex items-center justify-between bg-noc-card/50">
                                 <span class="text-xs font-bold text-white">FortiGate CLI</span>
                                 <button onclick="copyCode('port-cli-fgt')" class="text-[11px] text-slate-400 hover:text-white"><i class="fa-regular fa-copy mr-1"></i>Copiar</button>
                             </div>
-                            <pre id="port-cli-fgt" class="p-3 text-xs font-mono text-emerald-400 overflow-x-auto flex-1"></pre>
+                            <pre id="port-cli-fgt" class="p-3 bg-noc-terminal text-xs font-mono text-emerald-400 overflow-x-auto flex-1"></pre>
                         </div>
                         <div class="bg-noc-bg border border-noc-border rounded-xl overflow-hidden flex flex-col">
-                            <div class="px-3.5 py-2 border-b border-noc-border flex items-center justify-between bg-noc-card/50">
+                            <div class="px-3.5 py-2 border-b tab-divider flex items-center justify-between bg-noc-card/50">
                                 <span class="text-xs font-bold text-white">Windows PowerShell</span>
                                 <button onclick="copyCode('port-cli-ps')" class="text-[11px] text-slate-400 hover:text-white"><i class="fa-regular fa-copy mr-1"></i>Copiar</button>
                             </div>
-                            <pre id="port-cli-ps" class="p-3 text-xs font-mono text-sky-400 overflow-x-auto flex-1"></pre>
+                            <pre id="port-cli-ps" class="p-3 bg-noc-terminal text-xs font-mono text-sky-400 overflow-x-auto flex-1"></pre>
                         </div>
                         <div class="bg-noc-bg border border-noc-border rounded-xl overflow-hidden flex flex-col">
-                            <div class="px-3.5 py-2 border-b border-noc-border flex items-center justify-between bg-noc-card/50">
+                            <div class="px-3.5 py-2 border-b tab-divider flex items-center justify-between bg-noc-card/50">
                                 <span class="text-xs font-bold text-white">Linux (Netcat / nc)</span>
                                 <button onclick="copyCode('port-cli-linux')" class="text-[11px] text-slate-400 hover:text-white"><i class="fa-regular fa-copy mr-1"></i>Copiar</button>
                             </div>
-                            <pre id="port-cli-linux" class="p-3 text-xs font-mono text-amber-300 overflow-x-auto flex-1"></pre>
+                            <pre id="port-cli-linux" class="p-3 bg-noc-terminal text-xs font-mono text-amber-300 overflow-x-auto flex-1"></pre>
                         </div>
                     </div>
                 </div>
@@ -1068,7 +1108,7 @@ get system ha status</pre>
                         </div>
                         <div id="subnet-details" class="grid grid-cols-2 gap-2.5 p-3.5 rounded-xl bg-noc-bg border border-noc-border text-xs font-mono"></div>
                         <div class="bg-noc-terminal border border-noc-border rounded-xl overflow-hidden">
-                            <div class="px-3.5 py-2 border-b border-noc-border flex items-center justify-between bg-noc-card/40">
+                            <div class="px-3.5 py-2 border-b tab-divider flex items-center justify-between bg-noc-card/40">
                                 <span class="text-[11px] font-mono text-slate-400">config firewall address</span>
                                 <button type="button" onclick="copyCode('subnet-cli-out')" class="text-[11px] text-emerald-400 hover:text-white"><i class="fa-regular fa-copy mr-1"></i>Copiar CLI</button>
                             </div>
@@ -1110,7 +1150,7 @@ get system ha status</pre>
                  ABA 6: GESTÃO DE USUÁRIOS (ADMIN)
                  ===================================================== -->
             <section id="tab-usuarios" class="tab-content hidden max-w-6xl mx-auto space-y-6 animate-fade-in">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-noc-border">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b tab-divider">
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse"></span>
@@ -1167,14 +1207,14 @@ get system ha status</pre>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-sm">
                                 <thead>
-                                    <tr class="border-b border-noc-border text-slate-400 uppercase text-[11px]">
+                                    <tr class="border-b tab-divider text-slate-400 uppercase text-[11px]">
                                         <th class="py-2.5 px-3">Nome / Login</th>
                                         <th class="py-2.5 px-3">Perfil</th>
                                         <th class="py-2.5 px-3">Status</th>
                                         <th class="py-2.5 px-3 text-right">Ações</th>
                                     </tr>
                                 </thead>
-                                <tbody id="users-table-body" class="divide-y divide-noc-border/60"></tbody>
+                                <tbody id="users-table-body" class="divide-y divide-noc-border/40"></tbody>
                             </table>
                         </div>
                     </div>
@@ -1185,7 +1225,7 @@ get system ha status</pre>
                  ABA 7: CONFIGURAÇÕES DO USUÁRIO (PERFIL E SENHA)
                  ===================================================== -->
             <section id="tab-conta" class="tab-content hidden max-w-5xl mx-auto space-y-6 animate-fade-in">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-noc-border">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b tab-divider">
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-forti-orange animate-pulse"></span>
@@ -1353,43 +1393,17 @@ get system ha status</pre>
         const LOCAL_USERS_KEY = 'fortiops_users_v1';
         const LOCAL_CHECKLIST_KEY = 'fortiops_troca_checklist_v1';
         const LOCAL_THEME_KEY = 'fortiops_theme_v1';
+        const LOCAL_SIDEBAR_KEY = 'fortiops_sidebar_collapsed_v1';
 
         const DEFAULT_ADMIN = {
-            id: 'local-admin',
-            name: 'Administrador',
+            id: 'local-admin-1',
+            name: 'Administrador NOC',
             username: 'admin',
-            password: btoa('admin123'),
+            password: 'admin123',
             role: 'Administrador',
             active: true,
             createdAt: new Date().toISOString()
         };
-
-        // =============================================================
-        // UTILITÁRIOS (TOAST, ESCAPE, CLIPBOARD, TEMA)
-        // =============================================================
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            const styles = {
-                success: 'bg-emerald-600 text-white border-emerald-400/40',
-                error: 'bg-red-600 text-white border-red-400/40',
-                info: 'bg-sky-600 text-white border-sky-400/40'
-            };
-            const icons = {
-                success: 'fa-circle-check',
-                error: 'fa-circle-exclamation',
-                info: 'fa-circle-info'
-            };
-            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 animate-fade-in ${styles[type] || styles.success}`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${escapeHtml(message)}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.25s';
-                setTimeout(() => toast.remove(), 260);
-            }, 3200);
-        }
 
         // =============================================================
         // TEMA CLARO / ESCURO
@@ -1397,18 +1411,13 @@ get system ha status</pre>
         function applyTheme(theme) {
             const isDark = theme === 'dark';
             document.documentElement.classList.toggle('dark', isDark);
-
-            document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
-                const icon = btn.querySelector('.theme-icon');
-                const label = btn.querySelector('.theme-label');
-                if (icon) {
-                    icon.className = isDark
-                        ? 'theme-icon fa-solid fa-sun text-amber-400'
-                        : 'theme-icon fa-solid fa-moon text-indigo-500';
-                }
-                if (label) {
-                    label.textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
-                }
+            document.querySelectorAll('.theme-icon').forEach(icon => {
+                icon.className = isDark
+                    ? 'theme-icon fa-solid fa-sun text-amber-400 text-sm'
+                    : 'theme-icon fa-solid fa-moon text-indigo-500 text-sm';
+            });
+            document.querySelectorAll('.theme-label').forEach(lbl => {
+                lbl.textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
             });
         }
 
@@ -1427,37 +1436,98 @@ get system ha status</pre>
             applyTheme(next);
         }
 
+        // =============================================================
+        // MINIMIZAR / EXPANDIR MENU LATERAL (DESKTOP)
+        // =============================================================
+        function applySidebarState(collapsed) {
+            const sidebar = document.getElementById('sidebar');
+            const btn = document.getElementById('btn-toggle-sidebar');
+            const icon = document.getElementById('sidebar-toggle-icon');
+            if (!sidebar) return;
+
+            sidebar.classList.toggle('sidebar-collapsed', collapsed);
+            if (icon) {
+                icon.className = collapsed
+                    ? 'fa-solid fa-angles-right text-xs'
+                    : 'fa-solid fa-angles-left text-xs';
+            }
+            if (btn) {
+                btn.title = collapsed ? 'Expandir menu lateral' : 'Minimizar menu lateral';
+            }
+        }
+
+        function initSidebarState() {
+            let collapsed = false;
+            try {
+                collapsed = localStorage.getItem(LOCAL_SIDEBAR_KEY) === 'true';
+            } catch (e) { /* ignore */ }
+            applySidebarState(collapsed);
+        }
+
+        function toggleSidebarCollapse() {
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar) return;
+            const next = !sidebar.classList.contains('sidebar-collapsed');
+            try { localStorage.setItem(LOCAL_SIDEBAR_KEY, String(next)); } catch (e) { /* ignore */ }
+            applySidebarState(next);
+        }
+
+        // =============================================================
+        // UTILITÁRIOS GERAIS (TOAST, CLIPBOARD, ESCAPE, MODAL)
+        // =============================================================
         function escapeHtml(str) {
-            return String(str ?? '').replace(/[&<>"']/g, m => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            })[m]);
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300',
+                error: 'bg-red-500/15 border-red-500/40 text-red-300',
+                info: 'bg-sky-500/15 border-sky-500/40 text-sky-300',
+                warning: 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info',
+                warning: 'fa-triangle-exclamation'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 animate-fade-in ${colors[type] || colors.info}`;
+            el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 260);
+            }, 3400);
         }
 
         function copyText(text) {
             if (!text) return;
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text)
-                    .then(() => showToast('Copiado para a área de transferência!'))
-                    .catch(() => fallbackCopy(text));
-            } else {
-                fallbackCopy(text);
-            }
-        }
-
-        function fallbackCopy(text) {
             const ta = document.createElement('textarea');
             ta.value = text;
             ta.style.position = 'fixed';
             ta.style.opacity = '0';
             document.body.appendChild(ta);
             ta.select();
+            let copied = false;
             try {
-                document.execCommand('copy');
-                showToast('Copiado para a área de transferência!');
-            } catch (e) {
+                copied = document.execCommand('copy');
+            } catch (e) { copied = false; }
+            document.body.removeChild(ta);
+            if (copied) {
+                showToast('Copiado para a área de transferência!', 'success');
+            } else {
                 showToast('Não foi possível copiar automaticamente.', 'error');
             }
-            document.body.removeChild(ta);
         }
 
         function copyCode(elementId) {
@@ -1477,19 +1547,27 @@ get system ha status</pre>
             confirmCallback = null;
         }
 
+        function getInitials(name) {
+            const parts = String(name || 'US').trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
         // =============================================================
-        // CAMADA DE BANCO DE DADOS (FIREBASE CLOUD + LOCALSTORAGE)
+        // BANCO DE DADOS (FIREBASE CLOUD + CONTINGÊNCIA LOCAL)
         // =============================================================
         function getSafeFirebaseConfig() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const parsed = typeof __firebase_config === 'string'
+                        ? JSON.parse(__firebase_config)
+                        : __firebase_config;
+                    if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+                }
+            } catch (e) { /* ignore */ }
             if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.projectId) {
                 return CUSTOM_FIREBASE_CONFIG;
             }
-            try {
-                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-                    if (parsed && parsed.apiKey && parsed.projectId) return parsed;
-                }
-            } catch (e) { /* fallback local */ }
             return null;
         }
 
@@ -1501,9 +1579,9 @@ get system ha status</pre>
                     if (Array.isArray(parsed) && parsed.length > 0) return parsed;
                 }
             } catch (e) { /* ignore */ }
-            const initial = [DEFAULT_ADMIN];
-            saveLocalUsers(initial);
-            return initial;
+            const seed = [{ ...DEFAULT_ADMIN }];
+            saveLocalUsers(seed);
+            return seed;
         }
 
         function saveLocalUsers(list) {
@@ -1512,232 +1590,257 @@ get system ha status</pre>
             } catch (e) { /* ignore */ }
         }
 
-        function translateFirebaseError(err) {
-            const code = String(err?.code || '').toLowerCase();
-            const msg = String(err?.message || err || '');
+        function updateConnectionBadges() {
+            const badge = document.getElementById('home-status-badge');
+            const loginDiag = document.getElementById('login-cloud-diag');
+            const loginDiagMsg = document.getElementById('login-cloud-diag-msg');
+            const homeDiag = document.getElementById('home-cloud-diag');
+            const homeDiagMsg = document.getElementById('home-cloud-diag-msg');
 
-            if (code.includes('operation-not-allowed') || code.includes('admin-restricted-operation') || code.includes('configuration-not-found')) {
-                return `Login Anônimo desativado no Firebase (${code}). Vá em Segurança → Authentication → Método de login e ative "Anônimo".`;
-            }
-            if (code.includes('permission-denied') || msg.toLowerCase().includes('missing or insufficient permissions')) {
-                return `Permissão negada no Firestore (${code || 'permission-denied'}). Vá em Firestore Database → Regras, cole a regra e clique em PUBLICAR.`;
-            }
-            if (code.includes('not-found') || msg.toLowerCase().includes('does not exist')) {
-                return `Banco Firestore "(default)" não encontrado. Vá em Bancos de dados → Firestore Database → Criar banco de dados.`;
-            }
-            if (msg.includes('Timeout')) {
-                return 'Tempo limite excedido ao conectar ao Firebase (15s). Verifique se o Firestore foi criado ou se a rede/firewall bloqueia firestore.googleapis.com.';
-            }
-            return `Erro ao conectar ao Firebase: ${code ? '[' + code + '] ' : ''}${msg}`;
-        }
-
-        async function initDatabase(isRetry = false) {
-            const cfg = getSafeFirebaseConfig();
-            if (!cfg) {
-                activateLocalMode('Nenhuma configuração Firebase definida.');
-                return;
-            }
-
-            try {
-                if (!isRetry) {
-                    document.getElementById('loading-status-text').textContent = 'Conectando ao banco na nuvem...';
+            if (useCloudDB) {
+                if (badge) {
+                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
+                    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Nuvem Sincronizada';
                 }
-                const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 15000));
-
-                await Promise.race([
-                    (async () => {
-                        const appMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
-                        const authMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
-                        fsMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
-
-                        if (!fbApp) {
-                            const existing = appMod.getApps ? appMod.getApps() : [];
-                            fbApp = existing.length ? existing[0] : appMod.initializeApp(cfg);
-                        }
-                        fbAuth = authMod.getAuth(fbApp);
-
-                        // Long polling evita travamento atrás de firewalls corporativos / proxy SSL
-                        if (!fbDb) {
-                            try {
-                                fbDb = fsMod.initializeFirestore(fbApp, { experimentalForceLongPolling: true });
-                            } catch {
-                                fbDb = fsMod.getFirestore(fbApp);
-                            }
-                        }
-
-                        if (!fbAuth.currentUser) {
-                            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                                try {
-                                    await authMod.signInWithCustomToken(fbAuth, __initial_auth_token);
-                                } catch {
-                                    await authMod.signInAnonymously(fbAuth);
-                                }
-                            } else {
-                                await authMod.signInAnonymously(fbAuth);
-                            }
-                        }
-
-                        const colRef = fsMod.collection(fbDb, 'artifacts', appId, 'public', 'data', 'fortiops_users');
-                        let snap = await fsMod.getDocs(colRef);
-                        if (snap.empty) {
-                            await fsMod.addDoc(colRef, {
-                                name: DEFAULT_ADMIN.name,
-                                username: DEFAULT_ADMIN.username,
-                                password: DEFAULT_ADMIN.password,
-                                role: DEFAULT_ADMIN.role,
-                                active: true,
-                                createdAt: new Date().toISOString()
-                            });
-                            snap = await fsMod.getDocs(colRef);
-                        }
-
-                        useCloudDB = true;
-                        lastCloudError = '';
-                        usersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                        onUsersUpdated();
-
-                        if (unsubUsers) {
-                            try { unsubUsers(); } catch {}
-                        }
-                        unsubUsers = fsMod.onSnapshot(
-                            colRef,
-                            (snapshot) => {
-                                usersList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                                onUsersUpdated();
-                            },
-                            (snapErr) => {
-                                console.warn('Erro no listener Firestore:', snapErr);
-                                activateLocalMode(translateFirebaseError(snapErr));
-                            }
-                        );
-
-                        if (isRetry) {
-                            showToast('Conectado ao Firebase (Nuvem Sincronizada)!', 'success');
-                        }
-                    })(),
-                    timeoutPromise
-                ]);
-            } catch (err) {
-                console.warn('Fallback para modo local:', err);
-                const reason = translateFirebaseError(err);
-                activateLocalMode(reason);
-                if (isRetry) {
-                    showToast('Ainda não foi possível conectar ao Firebase.', 'error');
+                if (loginDiag) loginDiag.classList.add('hidden');
+                if (homeDiag) homeDiag.classList.add('hidden');
+            } else {
+                if (badge) {
+                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/30';
+                    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span> Modo Local Ativo';
+                }
+                if (lastCloudError) {
+                    if (loginDiag && loginDiagMsg) {
+                        loginDiagMsg.textContent = lastCloudError;
+                        loginDiag.classList.remove('hidden');
+                    }
+                    if (homeDiag && homeDiagMsg) {
+                        homeDiagMsg.textContent = lastCloudError;
+                        homeDiag.classList.remove('hidden');
+                    }
                 }
             }
-
-            showLoginScreen();
         }
 
-        async function retryCloudConnection() {
-            showToast('Tentando conectar ao Firebase...', 'info');
-            await initDatabase(true);
+        function formatFirebaseError(err) {
+            const code = (err && err.code) ? String(err.code) : '';
+            const msg = (err && err.message) ? String(err.message) : String(err || 'Erro desconhecido');
+            if (code.includes('admin-restricted-operation') || code.includes('operation-not-allowed')) {
+                return 'Autenticação Anônima desativada no Firebase. Vá em Segurança → Authentication → Método de login → Ative "Anônimo".';
+            }
+            if (code.includes('permission-denied')) {
+                return 'Permissão negada no Firestore. Vá em Firestore Database → Regras, cole a regra do guia e clique em Publicar.';
+            }
+            if (code.includes('not-found') || msg.toLowerCase().includes('database (default) does not exist')) {
+                return 'Banco Firestore "(default)" ainda não foi criado. Vá em Bancos de dados → Firestore Database → Criar banco de dados.';
+            }
+            if (msg.toLowerCase().includes('timeout')) {
+                return 'Tempo limite excedido ao conectar ao Firebase (rede corporativa ou firewall pode estar bloqueando).';
+            }
+            return `Falha na nuvem (${code || 'rede'}): ${msg}`;
+        }
+
+        function updateDefaultAdminHint() {
+            const hint = document.getElementById('default-admin-hint');
+            if (!hint) return;
+            const hasDefault = usersList.some(u => u.username === 'admin' && u.password === 'admin123');
+            hint.classList.toggle('hidden', !hasDefault);
         }
 
         function activateLocalMode(reason = '') {
             useCloudDB = false;
             lastCloudError = reason;
             usersList = loadLocalUsers();
-            onUsersUpdated();
-            showLoginScreen();
-        }
-
-        function onUsersUpdated() {
-            // Mostra dica de primeiro acesso apenas se admin/admin123 existir
-            const hasDefault = usersList.some(u => u.username === 'admin' && u.password === btoa('admin123'));
-            const hint = document.getElementById('default-admin-hint');
-            if (hint) hint.classList.toggle('hidden', !hasDefault);
-
-            // Atualiza status badge da Home
-            const badge = document.getElementById('home-status-badge');
-            if (badge) {
-                if (useCloudDB) {
-                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
-                    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Nuvem Sincronizada';
-                } else {
-                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/30';
-                    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span> Modo Local Ativo';
-                }
-            }
-
-            // Atualiza banners de diagnóstico do Firebase
-            const loginDiag = document.getElementById('login-cloud-diag');
-            const loginDiagMsg = document.getElementById('login-cloud-diag-msg');
-            const homeDiag = document.getElementById('home-cloud-diag');
-            const homeDiagMsg = document.getElementById('home-cloud-diag-msg');
-
-            if (!useCloudDB && lastCloudError) {
-                if (loginDiag && loginDiagMsg) {
-                    loginDiagMsg.textContent = lastCloudError;
-                    loginDiag.classList.remove('hidden');
-                }
-                if (homeDiag && homeDiagMsg) {
-                    homeDiagMsg.textContent = lastCloudError;
-                    homeDiag.classList.remove('hidden');
-                }
-            } else {
-                if (loginDiag) loginDiag.classList.add('hidden');
-                if (homeDiag) homeDiag.classList.add('hidden');
-            }
-
-            // Mantém currentUser sincronizado
-            if (currentUser) {
-                const updated = usersList.find(u => u.id === currentUser.id);
-                if (updated) {
-                    currentUser = updated;
-                    syncUserDisplay(currentUser);
-                }
-            }
-
+            updateConnectionBadges();
+            updateDefaultAdminHint();
             renderUsersTable();
+            finishInitialLoading();
         }
 
-        function showLoginScreen() {
-            document.getElementById('loading-screen').classList.add('hidden');
+        function finishInitialLoading() {
+            const loading = document.getElementById('loading-screen');
+            const login = document.getElementById('login-screen');
+            const app = document.getElementById('app-screen');
+            if (loading) loading.classList.add('hidden');
             if (!currentUser) {
-                document.getElementById('login-screen').classList.remove('hidden');
+                if (login) login.classList.remove('hidden');
+                if (app) app.classList.add('hidden');
+            } else {
+                if (login) login.classList.add('hidden');
+                if (app) app.classList.remove('hidden');
+            }
+        }
+
+        async function initDatabase() {
+            const statusText = document.getElementById('loading-status-text');
+            const config = getSafeFirebaseConfig();
+            if (!config) {
+                activateLocalMode('');
+                return;
+            }
+
+            const timeoutPromise = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('timeout')), 15000)
+            );
+
+            try {
+                if (statusText) statusText.textContent = 'Conectando ao banco de dados na nuvem...';
+                const [appMod, authMod, firestoreMod] = await Promise.race([
+                    Promise.all([
+                        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+                        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+                        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+                    ]),
+                    timeoutPromise
+                ]);
+
+                fsMod = firestoreMod;
+                fbApp = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(config);
+                fbAuth = authMod.getAuth(fbApp);
+
+                try {
+                    fbDb = firestoreMod.initializeFirestore(fbApp, { experimentalForceLongPolling: true });
+                } catch (e) {
+                    fbDb = firestoreMod.getFirestore(fbApp);
+                }
+
+                // Autenticação (Custom Token se existir no ambiente, senão Anônimo)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    try {
+                        await Promise.race([authMod.signInWithCustomToken(fbAuth, __initial_auth_token), timeoutPromise]);
+                    } catch (tokenErr) {
+                        await Promise.race([authMod.signInAnonymously(fbAuth), timeoutPromise]);
+                    }
+                } else {
+                    await Promise.race([authMod.signInAnonymously(fbAuth), timeoutPromise]);
+                }
+
+                const usersCol = firestoreMod.collection(fbDb, 'artifacts', appId, 'public', 'data', 'fortiops_users');
+
+                // Teste inicial de leitura + seed do admin se vazio
+                const snap = await Promise.race([firestoreMod.getDocs(usersCol), timeoutPromise]);
+                if (snap.empty) {
+                    await firestoreMod.addDoc(usersCol, {
+                        name: DEFAULT_ADMIN.name,
+                        username: DEFAULT_ADMIN.username,
+                        password: DEFAULT_ADMIN.password,
+                        role: DEFAULT_ADMIN.role,
+                        active: true,
+                        createdAt: new Date().toISOString()
+                    });
+                }
+
+                // Listener em tempo real
+                if (unsubUsers) unsubUsers();
+                unsubUsers = firestoreMod.onSnapshot(usersCol, (snapshot) => {
+                    usersList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    if (currentUser) {
+                        const updated = usersList.find(u => u.id === currentUser.id);
+                        if (updated) {
+                            currentUser = updated;
+                            refreshUserUI();
+                        }
+                    }
+                    updateDefaultAdminHint();
+                    renderUsersTable();
+                }, (err) => {
+                    console.warn('Firestore snapshot error:', err);
+                    activateLocalMode(formatFirebaseError(err));
+                });
+
+                useCloudDB = true;
+                lastCloudError = '';
+                updateConnectionBadges();
+                finishInitialLoading();
+            } catch (err) {
+                console.warn('Fallback para Modo Local:', err);
+                activateLocalMode(formatFirebaseError(err));
+            }
+        }
+
+        async function retryCloudConnection() {
+            showToast('Tentando reconectar ao banco na nuvem...', 'info');
+            await initDatabase();
+            if (useCloudDB) {
+                showToast('Conectado à Nuvem Sincronizada!', 'success');
+            } else {
+                showToast('Ainda em Modo Local. Veja o aviso na tela.', 'warning');
+            }
+        }
+
+        function getCloudUsersCol() {
+            return fsMod.collection(fbDb, 'artifacts', appId, 'public', 'data', 'fortiops_users');
+        }
+
+        async function dbAddUser(userObj) {
+            if (useCloudDB && fbDb && fsMod) {
+                await fsMod.addDoc(getCloudUsersCol(), userObj);
+            } else {
+                const novo = { id: 'local-' + Date.now(), ...userObj };
+                usersList.push(novo);
+                saveLocalUsers(usersList);
+                renderUsersTable();
+                updateDefaultAdminHint();
+            }
+        }
+
+        async function dbUpdateUser(userId, fields) {
+            if (useCloudDB && fbDb && fsMod) {
+                const ref = fsMod.doc(fbDb, 'artifacts', appId, 'public', 'data', 'fortiops_users', userId);
+                await fsMod.updateDoc(ref, fields);
+            } else {
+                const idx = usersList.findIndex(u => u.id === userId);
+                if (idx !== -1) {
+                    usersList[idx] = { ...usersList[idx], ...fields };
+                    saveLocalUsers(usersList);
+                    if (currentUser && currentUser.id === userId) {
+                        currentUser = usersList[idx];
+                        refreshUserUI();
+                    }
+                    renderUsersTable();
+                    updateDefaultAdminHint();
+                }
+            }
+        }
+
+        async function dbDeleteUser(userId) {
+            if (useCloudDB && fbDb && fsMod) {
+                const ref = fsMod.doc(fbDb, 'artifacts', appId, 'public', 'data', 'fortiops_users', userId);
+                await fsMod.deleteDoc(ref);
+            } else {
+                usersList = usersList.filter(u => u.id !== userId);
+                saveLocalUsers(usersList);
+                renderUsersTable();
+                updateDefaultAdminHint();
             }
         }
 
         // =============================================================
-        // AUTENTICAÇÃO & NAVEGAÇÃO
+        // NAVEGAÇÃO E INTERFACE DO USUÁRIO LOGADO
         // =============================================================
-        function syncUserDisplay(user) {
-            const displayName = user.name || user.username;
-            const initials = displayName.split(' ').filter(Boolean).map(p => p[0]).slice(0, 2).join('').toUpperCase() || 'US';
+        function refreshUserUI() {
+            if (!currentUser) return;
+            const initials = getInitials(currentUser.name);
+            const isAdmin = currentUser.role === 'Administrador';
 
             document.getElementById('sidebar-user-avatar').textContent = initials;
-            document.getElementById('sidebar-user-name').textContent = displayName;
-            document.getElementById('sidebar-user-role').textContent = user.role;
-            document.getElementById('home-user-name').textContent = displayName;
-            document.getElementById('home-user-role-badge').textContent = user.role;
+            document.getElementById('sidebar-user-name').textContent = currentUser.name;
+            document.getElementById('sidebar-user-role').textContent = currentUser.role;
 
-            // Atualiza a aba de Configurações do Usuário
-            const accAvatar = document.getElementById('account-avatar');
-            if (accAvatar) {
-                accAvatar.textContent = initials;
-                document.getElementById('account-display-name').textContent = displayName;
-                document.getElementById('account-display-username').textContent = user.username;
-                document.getElementById('account-display-role').textContent = user.role;
-                document.getElementById('acc-name').value = user.name || '';
-                document.getElementById('acc-username').value = user.username || '';
-                document.getElementById('acc-role').value = user.role || '';
-            }
-        }
+            document.getElementById('home-user-name').textContent = currentUser.name;
+            document.getElementById('home-user-role-badge').textContent = currentUser.role;
 
-        function enterApp(user) {
-            currentUser = user;
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('app-screen').classList.remove('hidden');
-
-            syncUserDisplay(user);
-
-            const isAdmin = user.role === 'Administrador';
             document.getElementById('admin-nav-section').classList.toggle('hidden', !isAdmin);
             document.getElementById('home-card-usuarios').classList.toggle('hidden', !isAdmin);
 
-            onUsersUpdated();
-            switchTab('inicio');
+            // Atualiza aba Configurações do Usuário
+            document.getElementById('account-avatar').textContent = initials;
+            document.getElementById('account-display-name').textContent = currentUser.name;
+            document.getElementById('account-display-username').textContent = currentUser.username;
+            document.getElementById('account-display-role').textContent = currentUser.role;
+            document.getElementById('acc-name').value = currentUser.name || '';
+            document.getElementById('acc-username').value = currentUser.username || '';
+            document.getElementById('acc-role').value = currentUser.role || 'Analista';
         }
 
         function switchTab(tabName) {
@@ -1745,21 +1848,27 @@ get system ha status</pre>
                 showToast('Acesso restrito a Administradores.', 'error');
                 return;
             }
-
             document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
-            const target = document.getElementById(`tab-${tabName}`);
+            const target = document.getElementById('tab-' + tabName);
             if (target) target.classList.remove('hidden');
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 const isActive = btn.dataset.tab === tabName;
                 if (isActive) {
-                    btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left transition bg-forti-red/15 text-white border border-forti-red/30';
+                    btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left transition bg-forti-red/10 text-white border border-forti-red/15';
                 } else {
                     btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-400 hover:bg-noc-card hover:text-slate-200 border border-transparent';
                 }
             });
 
+            if (tabName === 'conta') refreshUserUI();
+            if (tabName === 'usuarios') renderUsersTable();
             closeMobileSidebar();
+        }
+
+        function openMobileSidebar() {
+            document.getElementById('sidebar').classList.remove('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.remove('hidden');
         }
 
         function closeMobileSidebar() {
@@ -1768,48 +1877,49 @@ get system ha status</pre>
         }
 
         // =============================================================
-        // GESTÃO DE USUÁRIOS & SENHAS
+        // GESTÃO DE USUÁRIOS (TABELA E MODAIS)
         // =============================================================
         function renderUsersTable() {
             const tbody = document.getElementById('users-table-body');
             const badge = document.getElementById('users-count-badge');
             if (!tbody) return;
+            if (badge) badge.textContent = `${usersList.length} usuário${usersList.length === 1 ? '' : 's'}`;
 
-            badge.textContent = `${usersList.length} usuário${usersList.length === 1 ? '' : 's'}`;
             tbody.innerHTML = usersList.map(u => {
-                const isSelf = currentUser && u.id === currentUser.id;
-                const roleColor = u.role === 'Administrador'
-                    ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
-                    : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
-                const statusColor = u.active !== false
-                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                    : 'bg-red-500/15 text-red-400 border-red-500/30';
-
+                const isSelf = currentUser && currentUser.id === u.id;
+                const isActive = u.active !== false;
                 return `
                     <tr class="hover:bg-noc-card/40 transition">
                         <td class="py-3 px-3">
-                            <p class="font-semibold text-white">${escapeHtml(u.name || u.username)} ${isSelf ? '<span class="text-[10px] text-forti-orange font-mono">(Você)</span>' : ''}</p>
-                            <p class="text-xs font-mono text-slate-400">${escapeHtml(u.username)}</p>
+                            <div class="font-semibold text-white">${escapeHtml(u.name)} ${isSelf ? '<span class="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400">Você</span>' : ''}</div>
+                            <div class="text-xs font-mono text-slate-400">${escapeHtml(u.username)}</div>
                         </td>
                         <td class="py-3 px-3">
-                            <span class="text-xs px-2 py-0.5 rounded-full border ${roleColor}">${escapeHtml(u.role)}</span>
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${u.role === 'Administrador' ? 'bg-purple-500/15 text-purple-300 border border-purple-500/30' : 'bg-slate-800 text-slate-300 border border-slate-700'}">
+                                ${escapeHtml(u.role)}
+                            </span>
                         </td>
                         <td class="py-3 px-3">
-                            <span class="text-xs px-2 py-0.5 rounded-full border ${statusColor}">${u.active !== false ? 'Ativo' : 'Inativo'}</span>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium ${isActive ? 'text-emerald-400' : 'text-red-400'}">
+                                <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-red-400'}"></span>
+                                ${isActive ? 'Ativo' : 'Inativo'}
+                            </span>
                         </td>
                         <td class="py-3 px-3 text-right">
                             <div class="inline-flex items-center gap-1.5">
-                                <button onclick="openResetPasswordModal('${u.id}')" title="Redefinir senha" class="p-1.5 rounded-lg bg-noc-bg hover:bg-purple-500/20 border border-noc-border text-slate-400 hover:text-purple-300 transition">
+                                <button type="button" onclick="openResetPasswordModal('${escapeHtml(u.id)}')" title="Redefinir senha"
+                                    class="p-1.5 rounded-lg bg-noc-bg hover:bg-purple-500/20 border border-noc-border text-slate-300 hover:text-purple-300 transition">
                                     <i class="fa-solid fa-key text-xs"></i>
                                 </button>
                                 ${!isSelf ? `
-                                    <button onclick="toggleUserActive('${u.id}')" title="${u.active !== false ? 'Desativar' : 'Ativar'}" class="p-1.5 rounded-lg bg-noc-bg hover:bg-amber-500/20 border border-noc-border text-slate-400 hover:text-amber-300 transition">
-                                        <i class="fa-solid ${u.active !== false ? 'fa-user-slash' : 'fa-user-check'} text-xs"></i>
-                                    </button>
-                                    <button onclick="requestDeleteUser('${u.id}')" title="Remover usuário" class="p-1.5 rounded-lg bg-noc-bg hover:bg-red-500/20 border border-noc-border text-slate-400 hover:text-red-400 transition">
-                                        <i class="fa-solid fa-trash text-xs"></i>
-                                    </button>
-                                ` : ''}
+                                <button type="button" onclick="toggleUserActive('${escapeHtml(u.id)}', ${isActive})" title="${isActive ? 'Desativar' : 'Ativar'} usuário"
+                                    class="p-1.5 rounded-lg bg-noc-bg hover:bg-amber-500/20 border border-noc-border text-slate-300 hover:text-amber-300 transition">
+                                    <i class="fa-solid ${isActive ? 'fa-user-slash' : 'fa-user-check'} text-xs"></i>
+                                </button>
+                                <button type="button" onclick="confirmDeleteUser('${escapeHtml(u.id)}')" title="Excluir usuário"
+                                    class="p-1.5 rounded-lg bg-noc-bg hover:bg-red-500/20 border border-noc-border text-slate-300 hover:text-red-400 transition">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>` : ''}
                             </div>
                         </td>
                     </tr>
@@ -1817,68 +1927,12 @@ get system ha status</pre>
             }).join('');
         }
 
-        async function createUserRecord(userObj) {
-            if (useCloudDB && fbDb && fsMod) {
-                const colRef = fsMod.collection(fbDb, 'artifacts', appId, 'public', 'data', 'fortiops_users');
-                await fsMod.addDoc(colRef, userObj);
-            } else {
-                usersList.push({ id: 'local-' + Date.now(), ...userObj });
-                saveLocalUsers(usersList);
-                onUsersUpdated();
-            }
-        }
-
-        async function updateUserRecord(userId, updates) {
-            if (useCloudDB && fbDb && fsMod) {
-                const docRef = fsMod.doc(fbDb, 'artifacts', appId, 'public', 'data', 'fortiops_users', userId);
-                await fsMod.updateDoc(docRef, updates);
-            } else {
-                const idx = usersList.findIndex(u => u.id === userId);
-                if (idx !== -1) {
-                    usersList[idx] = { ...usersList[idx], ...updates };
-                    saveLocalUsers(usersList);
-                    onUsersUpdated();
-                }
-            }
-        }
-
-        async function deleteUserRecord(userId) {
-            if (useCloudDB && fbDb && fsMod) {
-                const docRef = fsMod.doc(fbDb, 'artifacts', appId, 'public', 'data', 'fortiops_users', userId);
-                await fsMod.deleteDoc(docRef);
-            } else {
-                usersList = usersList.filter(u => u.id !== userId);
-                saveLocalUsers(usersList);
-                onUsersUpdated();
-            }
-        }
-
-        async function toggleUserActive(userId) {
-            const target = usersList.find(u => u.id === userId);
-            if (!target) return;
-            await updateUserRecord(userId, { active: !(target.active !== false) });
-            showToast(`Usuário ${target.active !== false ? 'desativado' : 'ativado'} com sucesso.`);
-        }
-
-        function requestDeleteUser(userId) {
-            const target = usersList.find(u => u.id === userId);
-            if (!target) return;
-            openConfirmModal(
-                'Remover usuário',
-                `Deseja realmente remover a conta "${target.username}"? Esta ação não pode ser desfeita.`,
-                async () => {
-                    await deleteUserRecord(userId);
-                    showToast('Usuário removido com sucesso.');
-                }
-            );
-        }
-
         function openResetPasswordModal(userId) {
-            const target = usersList.find(u => u.id === userId);
-            if (!target) return;
-            document.getElementById('reset-pwd-form').reset();
-            document.getElementById('rp-user-id').value = userId;
-            document.getElementById('rp-target-label').textContent = `${target.name} (${target.username})`;
+            const user = usersList.find(u => u.id === userId);
+            if (!user) return;
+            document.getElementById('rp-user-id').value = user.id;
+            document.getElementById('rp-target-label').textContent = `${user.name} (${user.username})`;
+            document.getElementById('rp-new').value = '';
             document.getElementById('reset-pwd-modal').classList.remove('hidden');
         }
 
@@ -1886,10 +1940,36 @@ get system ha status</pre>
             document.getElementById('reset-pwd-modal').classList.add('hidden');
         }
 
+        async function toggleUserActive(userId, currentlyActive) {
+            try {
+                await dbUpdateUser(userId, { active: !currentlyActive });
+                showToast(`Usuário ${currentlyActive ? 'desativado' : 'ativado'} com sucesso.`, 'success');
+            } catch (e) {
+                showToast('Erro ao atualizar status do usuário.', 'error');
+            }
+        }
+
+        function confirmDeleteUser(userId) {
+            const user = usersList.find(u => u.id === userId);
+            if (!user) return;
+            openConfirmModal(
+                'Excluir Usuário',
+                `Tem certeza que deseja excluir permanentemente o usuário "${user.name}" (${user.username})?`,
+                async () => {
+                    try {
+                        await dbDeleteUser(userId);
+                        showToast('Usuário excluído com sucesso.', 'success');
+                    } catch (e) {
+                        showToast('Erro ao excluir usuário.', 'error');
+                    }
+                }
+            );
+        }
+
         // =============================================================
-        // ABA 1: GERADOR DE TROUBLESHOOTING FORTIGATE
+        // ABA 1: TESTES & TROUBLESHOOTING (GERADOR CLI)
         // =============================================================
-        function generateTroubleshooting() {
+        function generateTroubleshootingCommands() {
             const src = document.getElementById('param-src').value.trim();
             const dst = document.getElementById('param-dst').value.trim();
             const port = document.getElementById('param-port').value.trim();
@@ -1899,435 +1979,406 @@ get system ha status</pre>
             const count = document.getElementById('param-count').value.trim();
             const includeClear = document.getElementById('param-session-clear').checked;
 
-            const hasAny = Boolean(src || dst || port || proto || iface);
-            document.getElementById('ts-empty-state').classList.toggle('hidden', hasAny);
+            const hasAny = src || dst || port || proto || iface;
+            document.getElementById('ts-empty-state').classList.toggle('hidden', Boolean(hasAny));
             document.getElementById('ts-results').classList.toggle('hidden', !hasAny);
             if (!hasAny) return;
 
             // 1. Packet Sniffer
-            const snifferFilters = [];
-            if (src && dst) snifferFilters.push(`(host ${src} and host ${dst})`);
-            else if (src) snifferFilters.push(`host ${src}`);
-            else if (dst) snifferFilters.push(`host ${dst}`);
-            if (proto) snifferFilters.push(proto);
-            if (port && proto !== 'icmp') snifferFilters.push(`port ${port}`);
-
             const snifferIface = iface || 'any';
-            const filterExpr = snifferFilters.length ? `'${snifferFilters.join(' and ')}'` : `'none'`;
-            const countPart = count ? ` ${count}` : ' 0';
+            const filterParts = [];
+            if (src && dst) {
+                filterParts.push(`host ${src} and host ${dst}`);
+            } else if (src) {
+                filterParts.push(`host ${src}`);
+            } else if (dst) {
+                filterParts.push(`host ${dst}`);
+            }
+            if (proto) filterParts.push(proto);
+            if (port && proto !== 'icmp') filterParts.push(`port ${port}`);
+            const filterExpr = filterParts.length ? filterParts.join(' and ') : 'none';
+            const snifferCount = count ? ` ${count} l` : ' 0 l';
             document.getElementById('out-sniffer').textContent =
-                `diagnose sniffer packet ${snifferIface} ${filterExpr} ${verbose}${countPart} l`;
+                `diagnose sniffer packet ${snifferIface} '${filterExpr}' ${verbose}${snifferCount}`;
 
             // 2. Debug Flow
-            const dbg = ['diagnose debug reset', 'diagnose debug flow filter clear'];
+            const protoMap = { tcp: '6', udp: '17', icmp: '1' };
+            const dbg = [
+                'diagnose debug reset',
+                'diagnose debug flow filter clear'
+            ];
             if (src) dbg.push(`diagnose debug flow filter saddr ${src}`);
             if (dst) dbg.push(`diagnose debug flow filter daddr ${dst}`);
+            if (proto && protoMap[proto]) dbg.push(`diagnose debug flow filter proto ${protoMap[proto]}`);
             if (port && proto !== 'icmp') dbg.push(`diagnose debug flow filter port ${port}`);
-            if (proto === 'tcp') dbg.push('diagnose debug flow filter proto 6');
-            else if (proto === 'udp') dbg.push('diagnose debug flow filter proto 17');
-            else if (proto === 'icmp') dbg.push('diagnose debug flow filter proto 1');
             dbg.push('diagnose debug flow show function-name enable');
-            dbg.push('diagnose debug flow show iprope enable');
             dbg.push('diagnose debug console timestamp enable');
-            dbg.push(`diagnose debug flow trace start ${count || '50'}`);
+            dbg.push(`diagnose debug flow trace start ${count || '20'}`);
             dbg.push('diagnose debug enable');
             document.getElementById('out-debug').textContent = dbg.join('\n');
 
             // 3. Tabela de Sessões
-            const ses = ['diagnose sys session filter clear'];
-            if (src) ses.push(`diagnose sys session filter src ${src}`);
-            if (dst) ses.push(`diagnose sys session filter dst ${dst}`);
-            if (port && proto !== 'icmp') ses.push(`diagnose sys session filter dport ${port}`);
-            if (proto === 'tcp') ses.push('diagnose sys session filter proto 6');
-            else if (proto === 'udp') ses.push('diagnose sys session filter proto 17');
-            else if (proto === 'icmp') ses.push('diagnose sys session filter proto 1');
-            ses.push('diagnose sys session list');
+            const sess = ['diagnose sys session filter clear'];
+            if (src) sess.push(`diagnose sys session filter src ${src}`);
+            if (dst) sess.push(`diagnose sys session filter dst ${dst}`);
+            if (proto && protoMap[proto]) sess.push(`diagnose sys session filter proto ${protoMap[proto]}`);
+            if (port && proto !== 'icmp') sess.push(`diagnose sys session filter dport ${port}`);
+            sess.push('diagnose sys session list');
             if (includeClear) {
-                ses.push('');
-                ses.push('# Limpar sessões filtradas (cuidado em produção):');
-                ses.push('diagnose sys session clear');
+                sess.push('# ATENÇÃO: Limpa apenas as sessões filtradas acima');
+                sess.push('diagnose sys session clear');
             }
-            document.getElementById('out-session').textContent = ses.join('\n');
+            document.getElementById('out-session').textContent = sess.join('\n');
 
             // 4. Consulta de Rota
+            const routeTarget = dst || src;
             const cardRoute = document.getElementById('card-route');
-            if (dst || src) {
+            if (routeTarget) {
                 cardRoute.classList.remove('hidden');
-                const rLines = [];
-                if (dst) rLines.push(`get router info routing-table details ${dst}`);
-                if (src) rLines.push(`get router info routing-table details ${src}`);
-                document.getElementById('out-route').textContent = rLines.join('\n');
+                const routeCmds = [
+                    `get router info routing-table details ${routeTarget}`,
+                    `diagnose ip route list | grep ${routeTarget}`
+                ];
+                document.getElementById('out-route').textContent = routeCmds.join('\n');
             } else {
                 cardRoute.classList.add('hidden');
             }
 
-            // 5. Ping com option source
+            // 5. Ping com Option Source
+            const pingTarget = dst || src;
             const cardPing = document.getElementById('card-ping');
-            if (dst) {
+            if (pingTarget) {
                 cardPing.classList.remove('hidden');
-                const pLines = [];
-                if (src) pLines.push(`execute ping-options source ${src}`);
-                if (iface && iface.toLowerCase() !== 'any') pLines.push(`execute ping-options interface ${iface}`);
-                if (count) pLines.push(`execute ping-options repeat-count ${count}`);
-                pLines.push(`execute ping ${dst}`);
-                document.getElementById('out-ping').textContent = pLines.join('\n');
+                const pingCmds = ['execute ping-options reset'];
+                if (src && dst) pingCmds.push(`execute ping-options source ${src}`);
+                if (iface && iface.toLowerCase() !== 'any') pingCmds.push(`execute ping-options interface ${iface}`);
+                if (count) pingCmds.push(`execute ping-options repeat-count ${count}`);
+                pingCmds.push(`execute ping ${pingTarget}`);
+                document.getElementById('out-ping').textContent = pingCmds.join('\n');
             } else {
                 cardPing.classList.add('hidden');
             }
 
-            // 6. Traceroute / Tracert com option source
+            // 6. Traceroute / Tracert com Option Source
             const cardTracert = document.getElementById('card-tracert');
-            if (dst) {
+            if (pingTarget) {
                 cardTracert.classList.remove('hidden');
-                const tLines = [];
-                if (src) tLines.push(`execute traceroute-options source ${src}`);
-                if (iface && iface.toLowerCase() !== 'any') tLines.push(`execute traceroute-options device ${iface}`);
-                tLines.push(`execute traceroute ${dst}`);
-                document.getElementById('out-tracert').textContent = tLines.join('\n');
+                const trCmds = [];
+                if (src && dst) trCmds.push(`execute traceroute-options source ${src}`);
+                if (iface && iface.toLowerCase() !== 'any') trCmds.push(`execute traceroute-options device ${iface}`);
+                trCmds.push(`execute traceroute ${pingTarget}`);
+                document.getElementById('out-tracert').textContent = trCmds.join('\n');
             } else {
                 cardTracert.classList.add('hidden');
             }
         }
 
         // =============================================================
-        // ABA 2: TROCA DE FIREWALL (CHECKLIST + PARSER + CONVERSÃO)
+        // ABA 2: TROCA DE FIREWALL (CHECKLIST + PARSER .CONF)
         // =============================================================
         const TROCA_CHECKLIST = [
-            {
-                phase: 'Fase 1 — Pré-Troca',
-                color: 'text-sky-400',
-                items: [
-                    { id: 'c1', text: 'Realizar backup completo (.conf) SEM criptografia do firewall antigo' },
-                    { id: 'c2', text: 'Registrar/transferir licenças FortiCare e FortiGuard do novo equipamento' },
-                    { id: 'c3', text: 'Atualizar o novo firewall para a mesma versão FortiOS (ou trilha compatível)' },
-                    { id: 'c4', text: 'Documentar cabeamento físico (portas WAN, LAN, Trunk/VLANs e HA)' }
-                ]
-            },
-            {
-                phase: 'Fase 2 — Conversão & Restore',
-                color: 'text-forti-orange',
-                items: [
-                    { id: 'c5', text: 'Mapear interfaces do modelo antigo para as portas do novo modelo' },
-                    { id: 'c6', text: 'Revisar Hardware Switch / Virtual Switch e configurações de HA' },
-                    { id: 'c7', text: 'Aplicar o arquivo .conf convertido no novo firewall (em bancada)' },
-                    { id: 'c8', text: 'Executar "diagnose debug config-error-log read" e corrigir erros' }
-                ]
-            },
-            {
-                phase: 'Fase 3 — Pós-Restore & Virada',
-                color: 'text-emerald-400',
-                items: [
-                    { id: 'c9', text: 'Conectar cabos na janela de manutenção e validar link físico' },
-                    { id: 'c10', text: 'Validar navegação, NAT, rotas estáticas/dinâmicas e SD-WAN' },
-                    { id: 'c11', text: 'Validar túneis VPN IPsec, SSL-VPN e autenticações (LDAP/RADIUS)' },
-                    { id: 'c12', text: 'Salvar novo backup pós-virada e testar failover de HA (se houver)' }
-                ]
-            }
+            { phase: 'Fase 1: Pré-Troca', color: 'text-sky-400', items: [
+                { id: 'c1', text: 'Exportar backup .conf em texto plano (sem senha) do firewall antigo' },
+                { id: 'c2', text: 'Registrar versão do FortiOS, licenças e tabela de interfaces/cabos' },
+                { id: 'c3', text: 'Atualizar o novo FortiGate para a mesma versão (ou compatível) do antigo' },
+                { id: 'c4', text: 'Validar mapeamento de interfaces e baixar o novo .conf convertido' }
+            ]},
+            { phase: 'Fase 2: Virada / Restore', color: 'text-forti-orange', items: [
+                { id: 'c5', text: 'Conectar no novo FortiGate via porta mgmt/console e restaurar o .conf' },
+                { id: 'c6', text: 'Rodar "diagnose debug config-error-log read" após o reboot' },
+                { id: 'c7', text: 'Desligar/desconectar firewall antigo e conectar links WAN/LAN no novo' },
+                { id: 'c8', text: 'Validar link físico, velocidade/duplex e ARP das interfaces' }
+            ]},
+            { phase: 'Fase 3: Validação Pós-Troca', color: 'text-emerald-400', items: [
+                { id: 'c9', text: 'Confirmar conectividade internet, DNS e regras SD-WAN/SLA' },
+                { id: 'c10', text: 'Validar túneis VPN IPsec, SSL-VPN e autenticações LDAP/RADIUS' },
+                { id: 'c11', text: 'Conferir sincronismo de HA (se aplicável) e envio de logs/FortiAnalyzer' },
+                { id: 'c12', text: 'Salvar novo backup pós-virada e documentar a janela concluída' }
+            ]}
         ];
 
-        const MODEL_INTERFACES = {
-            'FG-100F': ['wan1', 'wan2', 'dmz', 'mgmt', 'ha1', 'ha2', 'port1', 'port2', 'port3', 'port4', 'port5', 'port6', 'port7', 'port8', 'x1', 'x2'],
-            'FG-200F': ['mgmt', 'ha', 'port1', 'port2', 'port3', 'port4', 'port5', 'port6', 'port7', 'port8', 'x1', 'x2', 'x3', 'x4'],
-            'FG-60F': ['wan1', 'wan2', 'dmz', 'a', 'b', 'internal', 'internal1', 'internal2', 'internal3', 'internal4', 'internal5'],
-            'FG-80F': ['wan1', 'wan2', 'a', 'b', 'internal', 'internal1', 'internal2', 'internal3', 'internal4', 'internal5', 'internal6'],
-            'FG-40F': ['wan', 'a', 'lan', 'lan1', 'lan2', 'lan3'],
-            'CUSTOM': []
-        };
+        let parsedConf = { raw: '', filename: '', model: '', version: '', hostname: '', interfaces: [], features: [] };
 
-        let loadedConfRaw = '';
-        let loadedConfMeta = null;
+        function loadChecklistState() {
+            try {
+                return JSON.parse(localStorage.getItem(LOCAL_CHECKLIST_KEY) || '{}');
+            } catch (e) { return {}; }
+        }
 
-        function renderChecklist() {
-            let saved = {};
-            try { saved = JSON.parse(localStorage.getItem(LOCAL_CHECKLIST_KEY) || '{}'); } catch (e) {}
+        function saveChecklistState(state) {
+            try { localStorage.setItem(LOCAL_CHECKLIST_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+        }
 
+        function renderTrocaChecklist() {
             const grid = document.getElementById('troca-checklist-grid');
-            grid.innerHTML = TROCA_CHECKLIST.map(group => `
-                <div class="bg-noc-bg border border-noc-border rounded-xl p-4 space-y-2.5">
-                    <h4 class="text-xs font-bold uppercase tracking-wider ${group.color}">${group.phase}</h4>
-                    <div class="space-y-2">
-                        ${group.items.map(it => `
-                            <label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer hover:text-white">
-                                <input type="checkbox" data-cid="${it.id}" ${saved[it.id] ? 'checked' : ''}
-                                    onchange="toggleChecklistItem('${it.id}', this.checked)"
-                                    class="mt-0.5 rounded bg-noc-card border-noc-border text-sky-400 focus:ring-sky-400">
-                                <span class="${saved[it.id] ? 'line-through text-slate-500' : ''}">${it.text}</span>
-                            </label>
-                        `).join('')}
+            if (!grid) return;
+            const state = loadChecklistState();
+            let total = 0, done = 0;
+
+            grid.innerHTML = TROCA_CHECKLIST.map(group => {
+                const itemsHtml = group.items.map(item => {
+                    total++;
+                    const checked = Boolean(state[item.id]);
+                    if (checked) done++;
+                    return `
+                        <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-noc-card/60 cursor-pointer transition">
+                            <input type="checkbox" data-check-id="${item.id}" ${checked ? 'checked' : ''}
+                                class="troca-check mt-0.5 rounded bg-noc-bg border-noc-border text-sky-400 focus:ring-sky-400">
+                            <span class="text-xs leading-relaxed ${checked ? 'line-through text-slate-500' : 'text-slate-300'}">${escapeHtml(item.text)}</span>
+                        </label>
+                    `;
+                }).join('');
+                return `
+                    <div class="bg-noc-bg/60 border border-noc-border rounded-xl p-3.5 space-y-1.5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider ${group.color} mb-2">${escapeHtml(group.phase)}</h4>
+                        ${itemsHtml}
                     </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
 
-            updateChecklistProgress(saved);
-        }
-
-        function toggleChecklistItem(id, checked) {
-            let saved = {};
-            try { saved = JSON.parse(localStorage.getItem(LOCAL_CHECKLIST_KEY) || '{}'); } catch (e) {}
-            saved[id] = checked;
-            try { localStorage.setItem(LOCAL_CHECKLIST_KEY, JSON.stringify(saved)); } catch (e) {}
-            renderChecklist();
-        }
-
-        function updateChecklistProgress(saved) {
-            const total = TROCA_CHECKLIST.reduce((acc, g) => acc + g.items.length, 0);
-            const done = Object.values(saved).filter(Boolean).length;
-            const pct = Math.round((done / total) * 100);
+            const pct = total ? Math.round((done / total) * 100) : 0;
             document.getElementById('checklist-progress-text').textContent = `${done} / ${total} concluídos (${pct}%)`;
             document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+
+            grid.querySelectorAll('.troca-check').forEach(cb => {
+                cb.addEventListener('change', (e) => {
+                    const st = loadChecklistState();
+                    st[e.target.dataset.checkId] = e.target.checked;
+                    saveChecklistState(st);
+                    renderTrocaChecklist();
+                });
+            });
         }
 
-        function parseConfContent(text, filename) {
+        function parseFortiConf(content, filename) {
             const alertBox = document.getElementById('conf-parse-alert');
-            alertBox.classList.add('hidden');
+            const summaryBox = document.getElementById('conf-summary-box');
+            const mappingPanel = document.getElementById('troca-mapping-panel');
 
-            if (!text.includes('config system') && (text.includes('#config-file-ver=') || text.includes('FGT') === false)) {
+            document.getElementById('conf-filename-label').textContent = filename;
+
+            // Detecta backup criptografado ou inválido
+            if (/^#config-version=.*-enc/i.test(content) || !content.includes('config system')) {
                 alertBox.className = 'p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-start gap-2.5';
-                alertBox.innerHTML = '<i class="fa-solid fa-lock mt-0.5"></i><span>Este arquivo parece estar <strong>criptografado</strong> ou não é um backup FortiGate válido. Exporte o backup em texto plano (desmarque "Encrypt configuration file").</span>';
+                alertBox.innerHTML = '<i class="fa-solid fa-lock mt-0.5"></i><span>Arquivo criptografado ou formato não reconhecido. Exporte o backup em texto plano (sem senha) no FortiGate.</span>';
                 alertBox.classList.remove('hidden');
+                summaryBox.classList.add('hidden');
+                mappingPanel.classList.add('hidden');
                 return;
             }
 
-            loadedConfRaw = text;
-            document.getElementById('conf-filename-label').textContent = filename;
-
-            const headerMatch = text.match(/#config-version=([^-]+)-([^-]+)-FW-build(\d+)/i);
+            // Header: #config-version=FG60F-7.2.5-FW-build1517-230606:opmode=0...
+            const headerMatch = content.match(/^#config-version=([A-Za-z0-9_-]+)-(\d+\.\d+\.\d+)-FW-(build\d+)/m);
             const model = headerMatch ? headerMatch[1] : 'Não identificado';
-            const version = headerMatch ? `v${headerMatch[2]}` : 'Não identificada';
-            const build = headerMatch ? `build${headerMatch[3]}` : '';
+            const version = headerMatch ? `v${headerMatch[2]} (${headerMatch[3]})` : 'Não identificada';
 
-            const hostMatch = text.match(/config system global[\s\S]*?set hostname\s+"?([^"\r\n]+)"?/i);
-            const hostname = hostMatch ? hostMatch[1] : 'Não definido';
+            const hostMatch = content.match(/config system global[\s\S]*?set hostname\s+"?([^"\r\n]+)"?/m);
+            const hostname = hostMatch ? hostMatch[1].trim() : 'FortiGate';
 
+            // Extrai interfaces do bloco config system interface
             const ifaces = [];
-            const ifaceBlockMatch = text.match(/config system interface([\s\S]*?)\nend/);
+            const ifaceBlockMatch = content.match(/config system interface([\s\S]*?)^end\s*$/m);
             if (ifaceBlockMatch) {
-                const editRegex = /edit\s+"([^"]+)"([\s\S]*?)next/g;
+                const editRegex = /^\s*edit\s+"([^"]+)"/gm;
                 let m;
                 while ((m = editRegex.exec(ifaceBlockMatch[1])) !== null) {
                     const name = m[1];
-                    const body = m[2];
-                    const typeMatch = body.match(/set type\s+(\S+)/);
-                    const ipMatch = body.match(/set ip\s+([0-9.]+\s+[0-9.]+)/);
-                    ifaces.push({
-                        name,
-                        type: typeMatch ? typeMatch[1] : 'physical',
-                        ip: ipMatch ? ipMatch[1] : ''
-                    });
+                    if (!['ssl.root', 'naf.root', 'l2t.root', 'fortilink'].includes(name) && !ifaces.includes(name)) {
+                        ifaces.push(name);
+                    }
                 }
             }
 
             const features = [];
-            if (/config system ha/i.test(text)) features.push('HA / Cluster');
-            if (/config system sdwan/i.test(text)) features.push('SD-WAN');
-            if (/config vpn ipsec phase1-interface/i.test(text)) features.push('VPN IPsec');
-            if (/config vpn ssl settings/i.test(text)) features.push('SSL-VPN');
-            if (/config system virtual-switch/i.test(text)) features.push('Hardware Switch');
-            if (/set fortilink enable/i.test(text)) features.push('FortiLink');
-            if (/config vpn certificate/i.test(text)) features.push('Certificados');
+            if (/config system ha\b/.test(content)) features.push('HA Cluster');
+            if (/config system sdwan\b/.test(content)) features.push('SD-WAN');
+            if (/config vpn ipsec phase1-interface\b/.test(content)) features.push('VPN IPsec');
+            if (/config vpn ssl settings\b/.test(content)) features.push('SSL-VPN');
+            if (/config system virtual-switch\b/.test(content)) features.push('Hardware Switch');
+            if (/set type vlan\b/.test(content)) features.push('VLANs');
 
-            loadedConfMeta = { model, version, build, hostname, ifaces, features };
+            parsedConf = { raw: content, filename, model, version, hostname, interfaces: ifaces, features };
 
             document.getElementById('sum-model').textContent = model;
-            document.getElementById('sum-version').textContent = `${version} ${build}`.trim();
+            document.getElementById('sum-version').textContent = version;
             document.getElementById('sum-hostname').textContent = hostname;
-            document.getElementById('sum-ifaces-count').textContent = ifaces.length;
+            document.getElementById('sum-ifaces-count').textContent = String(ifaces.length);
             document.getElementById('sum-features').innerHTML = features.length
-                ? features.map(f => `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 border border-sky-500/30 text-sky-300 text-[11px] font-medium">${f}</span>`).join('')
-                : '<span class="text-xs text-slate-500">Nenhum recurso avançado detectado</span>';
+                ? features.map(f => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(f)}</span>`).join('')
+                : '<span class="text-xs text-slate-500">Nenhum recurso especial detectado</span>';
 
-            document.getElementById('conf-summary-box').classList.remove('hidden');
-            document.getElementById('troca-mapping-panel').classList.remove('hidden');
+            alertBox.className = 'p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-start gap-2.5';
+            alertBox.innerHTML = `<i class="fa-solid fa-circle-check mt-0.5"></i><span>Backup analisado com sucesso! ${ifaces.length} interfaces prontas para mapeamento.</span>`;
+            alertBox.classList.remove('hidden');
+            summaryBox.classList.remove('hidden');
+            mappingPanel.classList.remove('hidden');
 
-            checkFirmwareDivergence();
-            renderInterfaceMappings();
-            showToast(`Backup "${filename}" analisado com sucesso!`);
+            renderInterfaceMappings(ifaces);
+            checkFirmwareCompatibility();
         }
 
-        function checkFirmwareDivergence() {
+        function checkFirmwareCompatibility() {
             const warn = document.getElementById('firmware-warning');
-            const targetVer = document.getElementById('target-version').value.trim().toLowerCase();
-            if (loadedConfMeta && targetVer && !loadedConfMeta.version.toLowerCase().includes(targetVer.replace(/^v/, ''))) {
-                document.getElementById('firmware-warning-text').textContent =
-                    `Atenção: Versão origem (${loadedConfMeta.version}) difere da versão destino (${targetVer}). Recomenda-se igualar o FortiOS antes do restore para evitar erros de sintaxe.`;
+            const txt = document.getElementById('firmware-warning-text');
+            const targetVer = document.getElementById('target-version').value.trim();
+            if (!parsedConf.version || !targetVer) {
+                warn.classList.add('hidden');
+                return;
+            }
+            const srcClean = parsedConf.version.split(' ')[0].replace(/^v/i, '');
+            const dstClean = targetVer.replace(/^v/i, '');
+            if (srcClean !== dstClean) {
+                txt.textContent = `Atenção: Origem (${srcClean}) difere do destino (${dstClean}). Recomenda-se igualar o FortiOS antes do restore e checar "diagnose debug config-error-log read".`;
                 warn.classList.remove('hidden');
             } else {
                 warn.classList.add('hidden');
             }
         }
 
-        function renderInterfaceMappings() {
-            if (!loadedConfMeta) return;
+        function renderInterfaceMappings(ifaces) {
             const list = document.getElementById('iface-mapping-list');
-            const targetModel = document.getElementById('target-model').value;
-            const suggestions = MODEL_INTERFACES[targetModel] || [];
-            const datalistId = 'target-iface-datalist';
-
-            let dl = document.getElementById(datalistId);
-            if (!dl) {
-                dl = document.createElement('datalist');
-                dl.id = datalistId;
-                document.body.appendChild(dl);
-            }
-            dl.innerHTML = suggestions.map(s => `<option value="${s}">`).join('');
-
-            list.innerHTML = loadedConfMeta.ifaces.map((iface) => {
-                let suggested = iface.name;
-                if (targetModel === 'FG-100F' && iface.name === 'internal') suggested = 'port1';
-                if (targetModel === 'FG-200F' && iface.name === 'wan1') suggested = 'port1';
-                if (targetModel === 'FG-200F' && iface.name === 'wan2') suggested = 'port2';
-                if (targetModel === 'FG-200F' && iface.name === 'internal') suggested = 'port3';
-
-                return `
-                    <div class="iface-map-row flex items-center gap-2.5 p-3 rounded-xl bg-noc-bg border border-noc-border">
-                        <div class="flex-1 min-w-0">
-                            <span class="text-[10px] uppercase text-slate-500 block">Origem (${escapeHtml(iface.type)})</span>
-                            <input type="text" class="map-from w-full bg-transparent text-xs font-mono font-semibold text-white focus:outline-none" value="${escapeHtml(iface.name)}" readonly>
-                        </div>
-                        <i class="fa-solid fa-arrow-right text-slate-500 text-xs shrink-0"></i>
-                        <div class="flex-1 min-w-0">
-                            <span class="text-[10px] uppercase text-slate-500 block">Destino</span>
-                            <input type="text" list="${datalistId}" class="map-to w-full px-2.5 py-1 bg-noc-card border border-noc-border rounded-lg text-xs font-mono text-sky-300 focus:outline-none focus:border-sky-400" value="${escapeHtml(suggested)}">
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            list.innerHTML = '';
+            ifaces.forEach(name => addMappingRow(name, name));
+            updateAuditSummary();
         }
 
-        function addCustomMappingRow() {
+        function addMappingRow(srcVal = '', dstVal = '') {
             const list = document.getElementById('iface-mapping-list');
             const row = document.createElement('div');
-            row.className = 'iface-map-row flex items-center gap-2.5 p-3 rounded-xl bg-noc-bg border border-sky-500/30';
+            row.className = 'iface-map-row flex items-center gap-2 p-2.5 rounded-xl bg-noc-bg border border-noc-border';
             row.innerHTML = `
-                <div class="flex-1 min-w-0">
-                    <span class="text-[10px] uppercase text-sky-400 block">Origem (Manual)</span>
-                    <input type="text" placeholder="Ex: internal1" class="map-from w-full px-2 py-1 bg-noc-card border border-noc-border rounded-lg text-xs font-mono text-white focus:outline-none">
-                </div>
+                <input type="text" value="${escapeHtml(srcVal)}" placeholder="Origem (ex: internal)"
+                    class="map-src flex-1 min-w-0 px-2.5 py-1.5 bg-noc-card border border-noc-border rounded-lg text-xs font-mono text-slate-300 focus:outline-none focus:border-sky-400">
                 <i class="fa-solid fa-arrow-right text-slate-500 text-xs shrink-0"></i>
-                <div class="flex-1 min-w-0">
-                    <span class="text-[10px] uppercase text-sky-400 block">Destino</span>
-                    <input type="text" list="target-iface-datalist" placeholder="Ex: port5" class="map-to w-full px-2 py-1 bg-noc-card border border-noc-border rounded-lg text-xs font-mono text-sky-300 focus:outline-none">
-                </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-slate-500 hover:text-red-400 p-1"><i class="fa-solid fa-xmark text-xs"></i></button>
+                <input type="text" value="${escapeHtml(dstVal)}" placeholder="Destino (ex: port1)"
+                    class="map-dst flex-1 min-w-0 px-2.5 py-1.5 bg-noc-panel border border-noc-border rounded-lg text-xs font-mono text-white focus:outline-none focus:border-forti-orange">
+                <button type="button" class="p-1.5 text-slate-500 hover:text-red-400 shrink-0" title="Remover linha">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
             `;
+            row.querySelector('button').addEventListener('click', () => {
+                row.remove();
+                updateAuditSummary();
+            });
+            row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', updateAuditSummary));
             list.appendChild(row);
         }
 
+        function updateAuditSummary() {
+            const rows = document.querySelectorAll('.iface-map-row');
+            let changed = 0;
+            rows.forEach(r => {
+                const s = r.querySelector('.map-src').value.trim();
+                const d = r.querySelector('.map-dst').value.trim();
+                if (s && d && s !== d) changed++;
+            });
+            document.getElementById('troca-audit-summary').textContent =
+                changed > 0 ? `${changed} interface(s) serão remapeadas em 2 fases seguras.` : 'Nenhuma interface renomeada até o momento.';
+        }
+
+        function escapeRegex(str) {
+            return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function removeConfigBlock(text, blockHeader) {
+            const regex = new RegExp(`^${escapeRegex(blockHeader)}\\b[\\s\\S]*?^end\\s*$\\r?\\n?`, 'gm');
+            return text.replace(regex, '');
+        }
+
         function generateAndDownloadConf() {
-            if (!loadedConfRaw) {
-                showToast('Anexe um arquivo .conf primeiro.', 'error');
+            if (!parsedConf.raw) {
+                showToast('Carregue um arquivo .conf primeiro.', 'warning');
                 return;
             }
+            let out = parsedConf.raw;
 
-            let output = loadedConfRaw;
-            const changes = [];
-
+            // Mapeamento em 2 fases (evita colisão em trocas cruzadas port1 <-> port2)
             const mappings = [];
-            document.querySelectorAll('.iface-map-row').forEach(row => {
-                const from = row.querySelector('.map-from').value.trim();
-                const to = row.querySelector('.map-to').value.trim();
-                if (from && to && from !== to) {
-                    mappings.push({ from, to, token: `__FGT_IFACE_TMP_${mappings.length}__` });
-                }
+            document.querySelectorAll('.iface-map-row').forEach(r => {
+                const s = r.querySelector('.map-src').value.trim();
+                const d = r.querySelector('.map-dst').value.trim();
+                if (s && d && s !== d) mappings.push({ src: s, dst: d });
             });
 
-            let ifaceReplaceCount = 0;
-            mappings.forEach(m => {
-                const escaped = m.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                const regex = new RegExp(`"${escaped}"`, 'g');
-                const matches = output.match(regex);
-                if (matches) {
-                    ifaceReplaceCount += matches.length;
-                    output = output.replace(regex, `"${m.token}"`);
-                }
+            // Fase 1: substitui origem por token único
+            mappings.forEach((m, idx) => {
+                const token = `__FORTIOPS_IFACE_TOKEN_${idx}__`;
+                const quotedRx = new RegExp(`"${escapeRegex(m.src)}"`, 'g');
+                out = out.replace(quotedRx, `"${token}"`);
             });
-            mappings.forEach(m => {
-                const regex = new RegExp(`"${m.token}"`, 'g');
-                output = output.replace(regex, `"${m.to}"`);
+            // Fase 2: substitui token pelo destino
+            mappings.forEach((m, idx) => {
+                const token = `__FORTIOPS_IFACE_TOKEN_${idx}__`;
+                const tokenRx = new RegExp(escapeRegex(token), 'g');
+                out = out.replace(tokenRx, m.dst);
             });
-            if (mappings.length) changes.push(`${mappings.length} interface(s) mapeada(s) (${ifaceReplaceCount} ocorrências)`);
 
+            // Novo Hostname
             const newHost = document.getElementById('target-hostname').value.trim();
             if (newHost) {
-                output = output.replace(/(set hostname\s+)"?[^"\r\n]+"?/i, `$1"${newHost}"`);
-                changes.push(`Hostname → ${newHost}`);
+                out = out.replace(/(set hostname\s+)"?[^"\r\n]+"?/m, `$1"${newHost}"`);
             }
 
+            // Remoções opcionais
             if (document.getElementById('opt-remove-ha').checked) {
-                output = output.replace(/config system ha[\s\S]*?\nend\r?\n?/gi, '');
-                changes.push('Bloco HA removido');
+                out = removeConfigBlock(out, 'config system ha');
             }
-
-            if (document.getElementById('opt-remove-uuid').checked) {
-                output = output.replace(/^\s*set uuid\s+[^\r\n]+\r?\n/gm, '');
-                changes.push('UUIDs removidos');
-            }
-
             if (document.getElementById('opt-replace-vswitch').checked) {
-                output = output.replace(/config system virtual-switch[\s\S]*?\nend\r?\n?/gi, '');
-                changes.push('Virtual-switch removido');
+                out = removeConfigBlock(out, 'config system virtual-switch');
+            }
+            if (document.getElementById('opt-remove-uuid').checked) {
+                out = out.replace(/^\s*set uuid [^\r\n]+\r?\n?/gm, '');
             }
 
+            // Sobrescrever IP da mgmt
             if (document.getElementById('opt-override-mgmt').checked) {
-                const mgmtIp = document.getElementById('mgmt-ip').value.trim();
-                const mgmtMask = document.getElementById('mgmt-mask').value.trim() || '255.255.255.0';
-                if (mgmtIp) {
-                    output = output.replace(/(edit\s+"mgmt"[\s\S]*?set ip\s+)[0-9.]+\s+[0-9.]+/i, `$1${mgmtIp} ${mgmtMask}`);
-                    changes.push(`IP mgmt → ${mgmtIp}`);
+                const mIp = document.getElementById('mgmt-ip').value.trim();
+                const mMask = document.getElementById('mgmt-mask').value.trim() || '255.255.255.0';
+                if (mIp) {
+                    out = out.replace(/(edit "mgmt"[\s\S]*?set ip\s+)[^\r\n]+/m, `$1${mIp} ${mMask}`);
                 }
             }
 
-            document.getElementById('troca-audit-summary').innerHTML =
-                `<span class="text-emerald-400 font-semibold"><i class="fa-solid fa-check-double mr-1"></i>Conversão concluída:</span> ${changes.length ? changes.join(' • ') : 'Sem alterações estruturais'}`;
+            const targetModel = document.getElementById('target-model').value || 'NEW';
+            const outName = `migrado_${targetModel}_${(newHost || parsedConf.hostname || 'fortigate').replace(/[^a-zA-Z0-9_-]/g, '_')}.conf`;
 
-            const targetModel = document.getElementById('target-model').value;
-            const finalName = `${newHost || loadedConfMeta.hostname}_${targetModel}_migrado.conf`;
-            const blob = new Blob([output], { type: 'text/plain;charset=utf-8' });
+            const blob = new Blob([out], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = finalName;
+            a.download = outName;
+            document.body.appendChild(a);
             a.click();
+            document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast(`Arquivo "${finalName}" gerado e baixado!`);
+
+            showToast(`Arquivo ${outName} gerado com sucesso!`, 'success');
         }
 
-        function loadTrocaExample() {
-            const sampleConf = `#config-version=FGT60F-7.2.5-FW-build1517-230606:opmode=0:vdom=0:user=admin
-#conf_file_ver=123456789
+        function loadExampleConf() {
+            const sample = `#config-version=FG60F-7.2.5-FW-build1517-230606:opmode=0:vdom=0:user=admin
 config system global
-    set hostname "FW-MATRIZ-60F"
-    set timezone 12
+    set hostname "FGT-MATRIZ-60F"
 end
 config system interface
     edit "wan1"
-        set vdom "root"
-        set ip 200.150.10.2 255.255.255.252
+        set ip 200.160.10.2 255.255.255.252
         set allowaccess ping
-        set type physical
     next
     edit "wan2"
-        set vdom "root"
-        set ip 189.20.30.2 255.255.255.252
+        set ip 189.45.20.2 255.255.255.252
         set allowaccess ping
-        set type physical
     next
     edit "internal"
-        set vdom "root"
-        set ip 192.168.10.1 255.255.255.0
+        set ip 10.10.0.1 255.255.255.0
         set allowaccess ping https ssh
-        set type hard-switch
     next
     edit "dmz"
-        set vdom "root"
-        set ip 172.16.50.1 255.255.255.0
-        set allowaccess ping
-        set type physical
+        set ip 172.16.10.1 255.255.255.0
     next
 end
 config system virtual-switch
     edit "internal"
-        set physical-switch "sw0"
         config port
             edit "internal1"
             next
@@ -2335,11 +2386,6 @@ config system virtual-switch
             next
         end
     next
-end
-config system ha
-    set group-name "HA-MATRIZ"
-    set mode a-p
-    set hbdev "ha" 50
 end
 config system sdwan
     set status enable
@@ -2354,92 +2400,104 @@ config system sdwan
 end
 config firewall policy
     edit 1
-        set name "LAN_to_WAN"
-        set uuid 11111111-2222-3333-4444-555555555555
+        set uuid 12345678-aaaa-bbbb-cccc-1234567890ab
+        set name "LAN-TO-WAN"
         set srcintf "internal"
         set dstintf "wan1"
-        set srcaddr "all"
-        set dstaddr "all"
         set action accept
-        set schedule "always"
-        set service "ALL"
-        set nat enable
     next
+end
+config system ha
+    set group-name "HA-MATRIZ"
+    set mode a-p
 end`;
             document.getElementById('target-model').value = 'FG-100F';
-            document.getElementById('target-version').value = 'v7.2.8';
-            document.getElementById('target-hostname').value = 'FW-MATRIZ-100F';
-            parseConfContent(sampleConf, 'FW-MATRIZ-60F_backup.conf');
+            document.getElementById('target-version').value = 'v7.2.5';
+            document.getElementById('target-hostname').value = 'FGT-MATRIZ-100F';
+            parseFortiConf(sample, 'exemplo_FG60F_matriz.conf');
+
+            // Preenche sugestão de mapeamento internal -> port1
+            document.querySelectorAll('.iface-map-row').forEach(r => {
+                if (r.querySelector('.map-src').value === 'internal') {
+                    r.querySelector('.map-dst').value = 'port1';
+                }
+            });
+            updateAuditSummary();
+            showToast('Exemplo FG-60F → FG-100F carregado!', 'info');
         }
 
         // =============================================================
-        // ABA 3: PORTAS TCP/UDP + DNS + SUB-REDE IPv4
+        // ABA 3: PORTAS TCP/UDP, DNS ONLINE E CALCULADORA IPv4
         // =============================================================
-        const VERCEL_API_CODE = `// Salve este arquivo no seu GitHub em: api/check-port.js
-// A Vercel ativa automaticamente o endpoint /api/check-port
+        const VERCEL_CHECK_PORT_CODE = `// api/check-port.js — Serverless Function para Vercel (Node.js)
 const net = require('net');
 const dgram = require('dgram');
 
-function testTcp(host, port, timeout = 2500) {
+function testTcp(host, port, timeoutMs = 2500) {
   return new Promise((resolve) => {
     const start = Date.now();
     const socket = new net.Socket();
+    let settled = false;
     let banner = '';
-    let finished = false;
 
     const done = (status, detail) => {
-      if (finished) return;
-      finished = true;
-      socket.destroy();
-      resolve({ port, proto: 'TCP', status, latency: Date.now() - start, detail });
+      if (settled) return;
+      settled = true;
+      try { socket.destroy(); } catch (e) {}
+      resolve({ port, proto: 'TCP', status, ms: Date.now() - start, detail });
     };
 
-    socket.setTimeout(timeout);
+    socket.setTimeout(timeoutMs);
     socket.on('connect', () => {
-      setTimeout(() => done('ABERTA', banner || 'Handshake TCP concluído'), 250);
+      // Aguarda brevemente por um banner (SSH, SMTP, etc.)
+      setTimeout(() => done('ABERTA', banner ? 'Banner: ' + banner.trim().slice(0, 80) : 'Conexão TCP aceita (SYN/ACK)'), 250);
     });
     socket.on('data', (chunk) => {
-      banner = chunk.toString('utf8').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 80);
-      done('ABERTA', banner);
+      banner += chunk.toString('utf8').replace(/[^\\x20-\\x7E]/g, '');
     });
     socket.on('timeout', () => done('FILTRADA', 'Timeout (sem resposta / bloqueada por firewall)'));
     socket.on('error', (err) => {
-      if (err.code === 'ECONNREFUSED') done('FECHADA', 'Conexão recusada (RST)');
-      else done('ERRO', err.code || err.message);
+      if (err.code === 'ECONNREFUSED') done('FECHADA', 'Conexão recusada (RST recebido)');
+      else if (err.code === 'ENOTFOUND') done('ERRO', 'Host/DNS não encontrado');
+      else done('FILTRADA', err.code || err.message);
     });
+
     socket.connect(port, host);
   });
 }
 
-function testUdp(host, port, timeout = 2000) {
+function testUdp(host, port, timeoutMs = 2000) {
   return new Promise((resolve) => {
     const start = Date.now();
     const client = dgram.createSocket('udp4');
-    let finished = false;
+    let settled = false;
 
     const done = (status, detail) => {
-      if (finished) return;
-      finished = true;
+      if (settled) return;
+      settled = true;
       try { client.close(); } catch (e) {}
-      resolve({ port, proto: 'UDP', status, latency: Date.now() - start, detail });
+      resolve({ port, proto: 'UDP', status, ms: Date.now() - start, detail });
     };
 
     const timer = setTimeout(() => {
-      done('ABERTA|FILTRADA', 'Sem resposta ICMP Unreachable (comum em UDP)');
-    }, timeout);
+      done('ABERTA|FILTRADA', 'Sem resposta ICMP (UDP é sem conexão; pode estar aberta ou filtrada)');
+    }, timeoutMs);
 
     client.on('message', (msg) => {
       clearTimeout(timer);
-      done('ABERTA', \`Resposta UDP recebida (\${msg.length} bytes)\`);
+      done('ABERTA', 'Resposta UDP recebida (' + msg.length + ' bytes)');
     });
-
     client.on('error', (err) => {
       clearTimeout(timer);
       if (err.code === 'ECONNREFUSED') done('FECHADA', 'ICMP Port Unreachable recebido');
       else done('ERRO', err.code || err.message);
     });
 
-    const payload = Buffer.from('\\x00\\x00\\x01\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00');
+    // Payload DNS simples na porta 53 ou pacote vazio nas demais
+    const payload = port === 53
+      ? Buffer.from([0x12,0x34,0x01,0x00,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x06,0x67,0x6f,0x6f,0x67,0x6c,0x65,0x03,0x63,0x6f,0x6d,0x00,0x00,0x01,0x00,0x01])
+      : Buffer.from('FortiOpsProbe');
+
     client.connect(port, host, () => {
       client.send(payload, (err) => {
         if (err) {
@@ -2453,219 +2511,224 @@ function testUdp(host, port, timeout = 2000) {
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  const host = String(req.query.host || '').trim();
-  const portsRaw = String(req.query.ports || '').trim();
-  const proto = String(req.query.proto || 'tcp').toLowerCase();
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
 
-  if (!host || !portsRaw) {
-    return res.status(400).json({ error: 'Informe host e ports.' });
+  const { host, ports, proto = 'tcp' } = req.body || {};
+  if (!host || !Array.isArray(ports) || !ports.length) {
+    return res.status(400).json({ error: 'Informe host e lista de portas.' });
   }
 
-  const ports = portsRaw
-    .split(',')
-    .map((p) => parseInt(p.trim(), 10))
-    .filter((p) => !isNaN(p) && p >= 1 && p <= 65535)
-    .slice(0, 12);
-
-  if (!ports.length) {
-    return res.status(400).json({ error: 'Nenhuma porta válida (1-65535).' });
+  const cleanPorts = ports.map(Number).filter(p => p >= 1 && p <= 65535).slice(0, 12);
+  const jobs = [];
+  for (const p of cleanPorts) {
+    if (proto === 'tcp' || proto === 'both') jobs.push(testTcp(host, p));
+    if (proto === 'udp' || proto === 'both') jobs.push(testUdp(host, p));
   }
 
-  const tasks = [];
-  for (const p of ports) {
-    if (proto === 'tcp' || proto === 'both') tasks.push(testTcp(host, p));
-    if (proto === 'udp' || proto === 'both') tasks.push(testUdp(host, p));
-  }
-
-  const results = await Promise.all(tasks);
+  const results = await Promise.all(jobs);
   return res.status(200).json({ host, results });
 };`;
 
-        function applyPortPreset(ports, proto) {
-            document.getElementById('port-list').value = ports;
+        function applyPortPreset(portsStr, proto) {
+            document.getElementById('port-list').value = portsStr;
             document.getElementById('port-proto').value = proto;
-            updatePortCliSnippets();
+            updatePortCliCommands();
         }
 
         function isPrivateIp(host) {
-            return /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) || host === 'localhost';
+            return /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.|127\.|localhost$)/i.test(host);
         }
 
-        function updatePortCliSnippets() {
+        function updatePortCliCommands() {
             const host = document.getElementById('port-host').value.trim();
-            const portsRaw = document.getElementById('port-list').value.trim();
+            const rawPorts = document.getElementById('port-list').value.trim();
             const proto = document.getElementById('port-proto').value;
-            const box = document.getElementById('port-cli-box');
+            const ports = rawPorts.split(/[,\s;]+/).map(p => parseInt(p, 10)).filter(p => p >= 1 && p <= 65535);
+            const cliBox = document.getElementById('port-cli-box');
 
-            const ports = portsRaw.split(',').map(p => parseInt(p.trim(), 10)).filter(p => !isNaN(p) && p >= 1 && p <= 65535);
             if (!host || !ports.length) {
-                box.classList.add('hidden');
+                cliBox.classList.add('hidden');
                 return;
             }
-            box.classList.remove('hidden');
+            cliBox.classList.remove('hidden');
 
             const fgtLines = [];
-            ports.forEach(p => {
-                if (proto === 'tcp' || proto === 'both') fgtLines.push(`execute telnet ${host} ${p}`);
-                if (proto === 'udp' || proto === 'both') fgtLines.push(`diagnose sniffer packet any 'host ${host} and udp and port ${p}' 4 10 l`);
-            });
-            document.getElementById('port-cli-fgt').textContent = fgtLines.join('\n');
-
             const psLines = [];
-            ports.forEach(p => {
-                if (proto === 'tcp' || proto === 'both') psLines.push(`Test-NetConnection -ComputerName ${host} -Port ${p}`);
-                if (proto === 'udp' || proto === 'both') psLines.push(`$u=New-Object Net.Sockets.UdpClient; $u.Connect('${host}',${p}); $u.Send([byte[]](0),1); $u.Close()`);
-            });
-            document.getElementById('port-cli-ps').textContent = psLines.join('\n');
+            const linuxLines = [];
 
-            const lxLines = [];
             ports.forEach(p => {
-                if (proto === 'tcp' || proto === 'both') lxLines.push(`nc -zv -w 3 ${host} ${p}`);
-                if (proto === 'udp' || proto === 'both') lxLines.push(`nc -zvu -w 3 ${host} ${p}`);
+                if (proto === 'tcp' || proto === 'both') {
+                    fgtLines.push(`execute telnet ${host} ${p}`);
+                    psLines.push(`Test-NetConnection -ComputerName ${host} -Port ${p}`);
+                    linuxLines.push(`nc -zv -w 3 ${host} ${p}`);
+                }
+                if (proto === 'udp' || proto === 'both') {
+                    fgtLines.push(`diagnose sniffer packet any 'host ${host} and udp and port ${p}' 4 10 l`);
+                    psLines.push(`$u=New-Object Net.Sockets.UdpClient; $u.Client.ReceiveTimeout=2000; $u.Connect('${host}',${p}); $u.Send([byte[]](0x00),1) | Out-Null; $u.Close()`);
+                    linuxLines.push(`nc -zvu -w 3 ${host} ${p}`);
+                }
             });
-            document.getElementById('port-cli-linux').textContent = lxLines.join('\n');
+
+            document.getElementById('port-cli-fgt').textContent = fgtLines.join('\n');
+            document.getElementById('port-cli-ps').textContent = psLines.join('\n');
+            document.getElementById('port-cli-linux').textContent = linuxLines.join('\n');
         }
 
-        async function runServerPortTest() {
+        async function runActivePortTests() {
             const host = document.getElementById('port-host').value.trim();
-            const portsRaw = document.getElementById('port-list').value.trim();
+            const rawPorts = document.getElementById('port-list').value.trim();
             const proto = document.getElementById('port-proto').value;
+            const ports = rawPorts.split(/[,\s;]+/).map(p => parseInt(p, 10)).filter(p => p >= 1 && p <= 65535);
+
             const notice = document.getElementById('port-test-notice');
             const resultsBox = document.getElementById('port-test-results');
             const tbody = document.getElementById('port-test-tbody');
             const btn = document.getElementById('btn-run-port-test');
 
-            updatePortCliSnippets();
-            notice.classList.add('hidden');
-            resultsBox.classList.add('hidden');
+            updatePortCliCommands();
 
-            if (!host || !portsRaw) {
-                showToast('Informe o IP/domínio e pelo menos uma porta.', 'error');
+            if (!host || !ports.length) {
+                showToast('Informe um IP/domínio e ao menos uma porta válida (1-65535).', 'warning');
                 return;
             }
 
             if (isPrivateIp(host)) {
                 notice.className = 'p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-start gap-2.5';
-                notice.innerHTML = `<i class="fa-solid fa-triangle-exclamation mt-0.5"></i><span><strong>${escapeHtml(host)}</strong> é um IP interno/privado. O servidor na nuvem (Vercel) não alcança redes locais privadas — utilize os comandos CLI prontos abaixo direto no FortiGate, Windows ou Linux da rede interna.</span>`;
+                notice.innerHTML = `<i class="fa-solid fa-network-wired mt-0.5"></i><span><strong>${escapeHtml(host)}</strong> é um IP interno/privado. O servidor na nuvem da Vercel não alcança sua LAN privada — utilize os comandos CLI gerados logo abaixo diretamente no FortiGate ou na estação interna.</span>`;
                 notice.classList.remove('hidden');
+                resultsBox.classList.add('hidden');
                 return;
             }
 
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Testando portas...</span>';
+            notice.classList.add('hidden');
 
             try {
-                const url = `/api/check-port?host=${encodeURIComponent(host)}&ports=${encodeURIComponent(portsRaw)}&proto=${encodeURIComponent(proto)}`;
-                const resp = await fetch(url);
+                const resp = await fetch('/api/check-port', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ host, ports, proto })
+                });
+
                 if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
                 const data = await resp.json();
 
                 tbody.innerHTML = (data.results || []).map(r => {
-                    let badge = 'bg-slate-700 text-slate-300';
-                    if (r.status === 'ABERTA') badge = 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
-                    else if (r.status === 'FECHADA') badge = 'bg-red-500/15 text-red-400 border border-red-500/30';
-                    else if (r.status.includes('FILTRADA')) badge = 'bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                    let badgeClass = 'bg-slate-800 text-slate-300 border-slate-700';
+                    if (r.status === 'ABERTA') badgeClass = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+                    else if (r.status === 'FECHADA') badgeClass = 'bg-red-500/15 text-red-400 border-red-500/30';
+                    else if (r.status.includes('FILTRADA')) badgeClass = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
 
                     return `
-                        <tr>
-                            <td class="py-2.5 px-3 text-white font-semibold">${r.port}</td>
-                            <td class="py-2.5 px-3 text-slate-300">${r.proto}</td>
-                            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge}">${escapeHtml(r.status)}</span></td>
-                            <td class="py-2.5 px-3 text-slate-400">${r.latency} ms</td>
-                            <td class="py-2.5 px-3 text-slate-400 text-xs">${escapeHtml(r.detail)}</td>
+                        <tr class="hover:bg-noc-card/40">
+                            <td class="py-2.5 px-3 font-bold text-white">${r.port}</td>
+                            <td class="py-2.5 px-3 text-slate-300">${escapeHtml(r.proto)}</td>
+                            <td class="py-2.5 px-3"><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badgeClass}">${escapeHtml(r.status)}</span></td>
+                            <td class="py-2.5 px-3 text-slate-400">${r.ms} ms</td>
+                            <td class="py-2.5 px-3 text-slate-300 text-xs">${escapeHtml(r.detail || '')}</td>
                         </tr>
                     `;
                 }).join('');
+
                 resultsBox.classList.remove('hidden');
+                showToast('Teste de portas concluído!', 'success');
             } catch (err) {
                 notice.className = 'p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs flex items-start gap-2.5';
-                notice.innerHTML = '<i class="fa-solid fa-circle-info mt-0.5"></i><span>Backend <code class="font-mono">/api/check-port</code> não encontrado neste ambiente. Para ativar o teste real no seu site da Vercel, clique em <strong>Ver código do backend Vercel (api/check-port.js)</strong> acima e salve o arquivo em <code class="font-mono">api/check-port.js</code> no seu GitHub.</span>';
+                notice.innerHTML = '<i class="fa-solid fa-circle-info mt-0.5"></i><span>Backend <code>/api/check-port</code> não encontrado neste ambiente. Para ativar o teste real TCP/UDP na internet, crie o arquivo <strong>api/check-port.js</strong> no seu GitHub (clique em "Ver código do backend Vercel") e faça deploy na Vercel. Enquanto isso, use os comandos CLI abaixo.</span>';
                 notice.classList.remove('hidden');
+                resultsBox.classList.add('hidden');
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-bolt"></i><span>Testar Portas no Servidor</span>';
             }
         }
 
+        // Consulta DNS Real (DoH)
         async function runDnsLookup() {
-            const domain = document.getElementById('dns-domain').value.trim();
+            const domain = document.getElementById('dns-domain').value.trim().replace(/^https?:\/\//i, '').split('/')[0];
             const type = document.getElementById('dns-type').value;
-            const out = document.getElementById('dns-results');
+            const box = document.getElementById('dns-results');
 
             if (!domain) {
-                showToast('Informe um domínio para consultar.', 'error');
+                showToast('Digite um domínio para consultar.', 'warning');
                 return;
             }
+            box.innerHTML = '<span class="text-sky-400"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Consultando DNS...</span>';
 
-            out.innerHTML = '<span class="text-sky-400"><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>Consultando DNS...</span>';
             try {
-                const res = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${encodeURIComponent(type)}`);
-                const data = await res.json();
+                const resp = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${encodeURIComponent(type)}`);
+                const data = await resp.json();
                 if (!data.Answer || !data.Answer.length) {
-                    out.innerHTML = `<span class="text-amber-300">Nenhum registro ${escapeHtml(type)} encontrado para ${escapeHtml(domain)}.</span>`;
+                    box.innerHTML = `<span class="text-amber-300">Nenhum registro ${escapeHtml(type)} encontrado para ${escapeHtml(domain)} (Status: ${data.Status}).</span>`;
                     return;
                 }
-                out.innerHTML = data.Answer.map(a =>
-                    `<div class="py-1 border-b border-noc-border/40 last:border-0"><span class="text-emerald-400">${escapeHtml(a.name)}</span> <span class="text-slate-500">TTL ${a.TTL}s</span> → <strong class="text-white">${escapeHtml(a.data)}</strong></div>`
+                const lines = data.Answer.map(a =>
+                    `<div class="py-1 border-b border-slate-800/80 flex justify-between gap-3"><span class="text-emerald-400 break-all">${escapeHtml(a.data)}</span><span class="text-slate-500 shrink-0">TTL ${a.TTL}s</span></div>`
                 ).join('');
+                box.innerHTML = `<div class="text-slate-400 mb-2">Registros <strong class="text-white">${escapeHtml(type)}</strong> para <strong class="text-white">${escapeHtml(domain)}</strong>:</div>${lines}`;
             } catch (err) {
-                out.innerHTML = '<span class="text-red-400">Erro ao consultar DNS-over-HTTPS. Verifique sua conexão.</span>';
+                box.innerHTML = '<span class="text-red-400">Erro ao consultar DNS-over-HTTPS. Verifique sua conexão.</span>';
             }
         }
 
-        function updateSubnetCalc() {
-            const raw = document.getElementById('subnet-cidr').value.trim();
-            const objName = document.getElementById('subnet-obj-name').value.trim();
+        // Calculadora de Sub-rede IPv4 + Objeto FortiGate
+        function intToIp(num) {
+            return [(num >>> 24) & 255, (num >>> 16) & 255, (num >>> 8) & 255, num & 255].join('.');
+        }
+
+        function updateSubnetCalculator() {
+            const input = document.getElementById('subnet-cidr').value.trim();
+            const customName = document.getElementById('subnet-obj-name').value.trim();
             const details = document.getElementById('subnet-details');
             const cliOut = document.getElementById('subnet-cli-out');
 
-            const match = raw.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/);
+            const match = input.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/);
             if (!match) {
-                details.innerHTML = '<span class="col-span-2 text-slate-500">Formato inválido. Use IP/Prefixo (ex: 10.20.30.0/24).</span>';
+                details.innerHTML = '<span class="col-span-2 text-amber-300">Formato inválido. Use IP/CIDR (ex: 10.20.30.0/24).</span>';
                 cliOut.textContent = '';
                 return;
             }
-
-            const octets = match.slice(1, 5).map(Number);
+            const octets = [match[1], match[2], match[3], match[4]].map(Number);
             const prefix = Number(match[5]);
             if (octets.some(o => o > 255) || prefix < 0 || prefix > 32) {
-                details.innerHTML = '<span class="col-span-2 text-red-400">IP ou máscara fora do intervalo válido.</span>';
+                details.innerHTML = '<span class="col-span-2 text-red-400">IP ou prefixo CIDR fora do intervalo válido.</span>';
                 cliOut.textContent = '';
                 return;
             }
 
-            const ipInt = ((octets[0] << 24) >>> 0) + (octets[1] << 16) + (octets[2] << 8) + octets[3];
-            const maskInt = prefix === 0 ? 0 : (~((1 << (32 - prefix)) - 1)) >>> 0;
+            const ipInt = ((octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3]) >>> 0;
+            const maskInt = prefix === 0 ? 0 : (0xFFFFFFFF << (32 - prefix)) >>> 0;
             const netInt = (ipInt & maskInt) >>> 0;
             const bcastInt = (netInt | (~maskInt >>> 0)) >>> 0;
-            const wildInt = (~maskInt) >>> 0;
+            const totalIps = Math.pow(2, 32 - prefix);
+            const usable = prefix >= 31 ? totalIps : Math.max(0, totalIps - 2);
+            const firstHost = prefix >= 31 ? netInt : (netInt + 1) >>> 0;
+            const lastHost = prefix >= 31 ? bcastInt : (bcastInt - 1) >>> 0;
 
-            const toIp = n => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
-            const netStr = toIp(netInt);
-            const maskStr = toIp(maskInt);
-            const bcastStr = toIp(bcastInt);
-            const wildStr = toIp(wildInt);
-            const usable = prefix >= 31 ? (prefix === 32 ? 1 : 2) : Math.pow(2, 32 - prefix) - 2;
-            const firstHost = prefix >= 31 ? netStr : toIp((netInt + 1) >>> 0);
-            const lastHost = prefix >= 31 ? bcastStr : toIp((bcastInt - 1) >>> 0);
+            const netIp = intToIp(netInt);
+            const maskIp = intToIp(maskInt);
+            const bcastIp = intToIp(bcastInt);
 
             details.innerHTML = `
-                <div><span class="text-slate-500 block">Rede</span><strong class="text-white">${netStr}/${prefix}</strong></div>
-                <div><span class="text-slate-500 block">Máscara</span><strong class="text-white">${maskStr}</strong></div>
-                <div><span class="text-slate-500 block">Faixa de Hosts</span><strong class="text-emerald-400">${firstHost} – ${lastHost}</strong></div>
-                <div><span class="text-slate-500 block">Broadcast</span><strong class="text-white">${bcastStr}</strong></div>
-                <div><span class="text-slate-500 block">Wildcard</span><strong class="text-slate-300">${wildStr}</strong></div>
-                <div><span class="text-slate-500 block">Hosts Úteis</span><strong class="text-sky-400">${usable.toLocaleString('pt-BR')}</strong></div>
+                <div><span class="text-slate-500 block text-[10px]">REDE</span><strong class="text-white">${netIp}/${prefix}</strong></div>
+                <div><span class="text-slate-500 block text-[10px]">MÁSCARA</span><strong class="text-white">${maskIp}</strong></div>
+                <div><span class="text-slate-500 block text-[10px]">FAIXA DE HOSTS</span><strong class="text-emerald-400">${intToIp(firstHost)} - ${intToIp(lastHost)}</strong></div>
+                <div><span class="text-slate-500 block text-[10px]">BROADCAST / HOSTS</span><strong class="text-slate-300">${bcastIp} (${usable.toLocaleString('pt-BR')})</strong></div>
             `;
 
-            const finalObj = objName || `NET_${netStr}_${prefix}`;
-            cliOut.textContent = `config firewall address\n    edit "${finalObj}"\n        set subnet ${netStr} ${maskStr}\n    next\nend`;
+            const objName = customName || `NET_${netIp}_${prefix}`;
+            cliOut.textContent = `config firewall address\n    edit "${objName}"\n        set subnet ${netIp} ${maskIp}\n    next\nend`;
         }
 
         // =============================================================
-        // REGISTRO DE EVENTOS E INICIALIZAÇÃO
+        // REGISTRO DE EVENTOS (BINDINGS)
         // =============================================================
         function bindEvents() {
+            // Mostrar/ocultar senha no login
             document.getElementById('toggle-login-pwd').addEventListener('click', () => {
                 const inp = document.getElementById('login-password');
                 const icon = document.querySelector('#toggle-login-pwd i');
@@ -2674,105 +2737,146 @@ module.exports = async (req, res) => {
                 icon.className = isPwd ? 'fa-solid fa-eye-slash text-sm' : 'fa-solid fa-eye text-sm';
             });
 
+            // Submit de Login
             document.getElementById('login-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const username = document.getElementById('login-username').value.trim().toLowerCase();
                 const password = document.getElementById('login-password').value;
                 const errBox = document.getElementById('login-error');
                 const errMsg = document.getElementById('login-error-msg');
-                errBox.classList.add('hidden');
 
-                const found = usersList.find(u =>
-                    (u.username || '').toLowerCase() === username &&
-                    u.password === btoa(password)
-                );
-
+                const found = usersList.find(u => String(u.username || '').toLowerCase() === username && u.password === password);
                 if (!found) {
                     errMsg.textContent = 'Usuário ou senha inválidos.';
                     errBox.classList.remove('hidden');
                     return;
                 }
                 if (found.active === false) {
-                    errMsg.textContent = 'Esta conta está desativada. Contate um Administrador.';
+                    errMsg.textContent = 'Este usuário está desativado. Contate o administrador.';
                     errBox.classList.remove('hidden');
                     return;
                 }
 
-                e.target.reset();
-                enterApp(found);
+                errBox.classList.add('hidden');
+                currentUser = found;
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('app-screen').classList.remove('hidden');
+                refreshUserUI();
+                switchTab('inicio');
+                showToast(`Bem-vindo(a), ${currentUser.name}!`, 'success');
             });
 
+            // Logout
             document.getElementById('btn-logout').addEventListener('click', () => {
                 currentUser = null;
+                document.getElementById('login-password').value = '';
                 document.getElementById('app-screen').classList.add('hidden');
                 document.getElementById('login-screen').classList.remove('hidden');
                 showToast('Sessão encerrada.', 'info');
             });
 
+            // Navegação das Abas
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.addEventListener('click', () => switchTab(btn.dataset.tab));
             });
 
-            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-                document.getElementById('sidebar').classList.remove('-translate-x-full');
-                document.getElementById('sidebar-backdrop').classList.remove('hidden');
-            });
+            // Sidebar Mobile & Minimizar Desktop
+            document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
             document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
             document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+            document.getElementById('btn-toggle-sidebar').addEventListener('click', toggleSidebarCollapse);
 
-            // Configurações do Usuário (Perfil e Senha) e Confirmação
+            // Configurações do Usuário: Salvar Perfil
             document.getElementById('account-profile-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
+                if (!currentUser) return;
                 const newName = document.getElementById('acc-name').value.trim();
-                const newUsername = document.getElementById('acc-username').value.trim().toLowerCase();
+                const newUsername = document.getElementById('acc-username').value.trim();
+                if (!newName || !newUsername) return;
 
-                if (!newName || !newUsername) {
-                    showToast('Preencha o nome e o usuário.', 'error');
-                    return;
-                }
-                const duplicate = usersList.some(u =>
-                    u.id !== currentUser.id && (u.username || '').toLowerCase() === newUsername
-                );
-                if (duplicate) {
+                const conflict = usersList.some(u => u.id !== currentUser.id && String(u.username).toLowerCase() === newUsername.toLowerCase());
+                if (conflict) {
                     showToast('Este login já está em uso por outro usuário.', 'error');
                     return;
                 }
 
-                await updateUserRecord(currentUser.id, { name: newName, username: newUsername });
-                currentUser = { ...currentUser, name: newName, username: newUsername };
-                syncUserDisplay(currentUser);
-                showToast('Dados do perfil atualizados com sucesso!');
+                try {
+                    await dbUpdateUser(currentUser.id, { name: newName, username: newUsername });
+                    currentUser = { ...currentUser, name: newName, username: newUsername };
+                    refreshUserUI();
+                    showToast('Perfil atualizado com sucesso!', 'success');
+                } catch (err) {
+                    showToast('Erro ao atualizar perfil.', 'error');
+                }
             });
 
+            // Configurações do Usuário: Alterar Senha
             document.getElementById('change-pwd-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
+                if (!currentUser) return;
                 const cur = document.getElementById('cp-current').value;
                 const nw = document.getElementById('cp-new').value;
-                const cnf = document.getElementById('cp-confirm').value;
+                const conf = document.getElementById('cp-confirm').value;
 
-                if (btoa(cur) !== currentUser.password) {
+                if (cur !== currentUser.password) {
                     showToast('A senha atual está incorreta.', 'error');
                     return;
                 }
-                if (nw !== cnf) {
+                if (nw.length < 6) {
+                    showToast('A nova senha deve ter no mínimo 6 caracteres.', 'warning');
+                    return;
+                }
+                if (nw !== conf) {
                     showToast('A confirmação da nova senha não confere.', 'error');
                     return;
                 }
-                await updateUserRecord(currentUser.id, { password: btoa(nw) });
-                currentUser = { ...currentUser, password: btoa(nw) };
-                e.target.reset();
-                showToast('Sua senha foi alterada com sucesso!');
+
+                try {
+                    await dbUpdateUser(currentUser.id, { password: nw });
+                    currentUser = { ...currentUser, password: nw };
+                    e.target.reset();
+                    showToast('Senha atualizada com sucesso!', 'success');
+                } catch (err) {
+                    showToast('Erro ao atualizar senha.', 'error');
+                }
             });
 
+            // Admin: Criar Usuário
+            document.getElementById('create-user-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('new-user-name').value.trim();
+                const username = document.getElementById('new-user-login').value.trim();
+                const password = document.getElementById('new-user-password').value;
+                const role = document.getElementById('new-user-role').value;
+
+                if (usersList.some(u => String(u.username).toLowerCase() === username.toLowerCase())) {
+                    showToast('Já existe um usuário com este login.', 'error');
+                    return;
+                }
+                try {
+                    await dbAddUser({ name, username, password, role, active: true, createdAt: new Date().toISOString() });
+                    e.target.reset();
+                    showToast(`Usuário ${name} cadastrado com sucesso!`, 'success');
+                } catch (err) {
+                    showToast('Erro ao cadastrar usuário.', 'error');
+                }
+            });
+
+            // Admin: Redefinir Senha Modal
             document.getElementById('reset-pwd-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const uid = document.getElementById('rp-user-id').value;
-                const nw = document.getElementById('rp-new').value;
-                await updateUserRecord(uid, { password: btoa(nw) });
-                closeResetPasswordModal();
-                showToast('Senha redefinida com sucesso!');
+                const newPwd = document.getElementById('rp-new').value;
+                try {
+                    await dbUpdateUser(uid, { password: newPwd });
+                    closeResetPasswordModal();
+                    showToast('Senha redefinida com sucesso!', 'success');
+                } catch (err) {
+                    showToast('Erro ao redefinir senha.', 'error');
+                }
             });
 
+            // Modal Confirmação
             document.getElementById('confirm-modal-cancel').addEventListener('click', closeConfirmModal);
             document.getElementById('confirm-modal-ok').addEventListener('click', async () => {
                 const cb = confirmCallback;
@@ -2780,39 +2884,18 @@ module.exports = async (req, res) => {
                 if (cb) await cb();
             });
 
-            document.getElementById('create-user-form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const name = document.getElementById('new-user-name').value.trim();
-                const username = document.getElementById('new-user-login').value.trim().toLowerCase();
-                const password = document.getElementById('new-user-password').value;
-                const role = document.getElementById('new-user-role').value;
-
-                if (usersList.some(u => (u.username || '').toLowerCase() === username)) {
-                    showToast('Já existe um usuário com este login.', 'error');
-                    return;
-                }
-                await createUserRecord({
-                    name,
-                    username,
-                    password: btoa(password),
-                    role,
-                    active: true,
-                    createdAt: new Date().toISOString()
-                });
-                e.target.reset();
-                showToast(`Usuário "${username}" cadastrado com sucesso!`);
-            });
-
+            // Troubleshooting Inputs
             document.querySelectorAll('.ts-input').forEach(el => {
-                el.addEventListener('input', generateTroubleshooting);
-                el.addEventListener('change', generateTroubleshooting);
+                el.addEventListener('input', generateTroubleshootingCommands);
+                el.addEventListener('change', generateTroubleshootingCommands);
             });
             document.getElementById('btn-clear-params').addEventListener('click', () => {
-                ['param-src', 'param-dst', 'param-port', 'param-iface', 'param-count'].forEach(id => document.getElementById(id).value = '');
-                document.getElementById('param-proto').value = '';
+                ['param-src', 'param-dst', 'param-port', 'param-proto', 'param-iface', 'param-count'].forEach(id => {
+                    document.getElementById(id).value = '';
+                });
                 document.getElementById('param-verbose').value = '4';
                 document.getElementById('param-session-clear').checked = false;
-                generateTroubleshooting();
+                generateTroubleshootingCommands();
             });
             document.getElementById('btn-example-params').addEventListener('click', () => {
                 document.getElementById('param-src').value = '10.10.20.15';
@@ -2820,48 +2903,69 @@ module.exports = async (req, res) => {
                 document.getElementById('param-port').value = '443';
                 document.getElementById('param-proto').value = 'tcp';
                 document.getElementById('param-iface').value = 'wan1';
-                document.getElementById('param-count').value = '20';
-                generateTroubleshooting();
+                document.getElementById('param-count').value = '10';
+                generateTroubleshootingCommands();
             });
 
-            renderChecklist();
+            // Troca de Firewall
             document.getElementById('btn-reset-checklist').addEventListener('click', () => {
-                try { localStorage.removeItem(LOCAL_CHECKLIST_KEY); } catch (e) {}
-                renderChecklist();
+                saveChecklistState({});
+                renderTrocaChecklist();
+                showToast('Checklist resetado.', 'info');
             });
-            document.getElementById('btn-troca-example').addEventListener('click', loadTrocaExample);
-            document.getElementById('conf-file-input').addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = ev => parseConfContent(ev.target.result, file.name);
-                reader.readAsText(file);
-            });
-            document.getElementById('target-model').addEventListener('change', renderInterfaceMappings);
-            document.getElementById('target-version').addEventListener('input', checkFirmwareDivergence);
+            document.getElementById('btn-troca-example').addEventListener('click', loadExampleConf);
+            document.getElementById('target-version').addEventListener('input', checkFirmwareCompatibility);
             document.getElementById('opt-override-mgmt').addEventListener('change', (e) => {
                 document.getElementById('mgmt-inputs').classList.toggle('hidden', !e.target.checked);
             });
-            document.getElementById('btn-add-custom-map').addEventListener('click', addCustomMappingRow);
+            document.getElementById('btn-add-custom-map').addEventListener('click', () => addMappingRow('', ''));
             document.getElementById('btn-generate-conf').addEventListener('click', generateAndDownloadConf);
 
-            document.getElementById('vercel-api-source').textContent = VERCEL_API_CODE;
+            const fileInput = document.getElementById('conf-file-input');
+            const dropzone = document.getElementById('conf-dropzone');
+            const handleFile = (file) => {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => parseFortiConf(String(ev.target.result || ''), file.name);
+                reader.readAsText(file);
+            };
+            fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+            dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-sky-400'); });
+            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('border-sky-400'));
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('border-sky-400');
+                if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+            });
+
+            // Portas, DNS e Sub-rede
+            document.getElementById('vercel-api-source').textContent = VERCEL_CHECK_PORT_CODE;
+            document.querySelectorAll('.port-input').forEach(el => {
+                el.addEventListener('input', updatePortCliCommands);
+                el.addEventListener('change', updatePortCliCommands);
+            });
+            document.getElementById('btn-run-port-test').addEventListener('click', runActivePortTests);
             document.getElementById('btn-toggle-api-code').addEventListener('click', () => {
                 document.getElementById('api-code-panel').classList.toggle('hidden');
             });
-            document.querySelectorAll('.port-input').forEach(el => {
-                el.addEventListener('input', updatePortCliSnippets);
-                el.addEventListener('change', updatePortCliSnippets);
-            });
-            document.getElementById('btn-run-port-test').addEventListener('click', runServerPortTest);
             document.getElementById('btn-dns-lookup').addEventListener('click', runDnsLookup);
-            document.getElementById('subnet-cidr').addEventListener('input', updateSubnetCalc);
-            document.getElementById('subnet-obj-name').addEventListener('input', updateSubnetCalc);
-            updateSubnetCalc();
+            document.getElementById('dns-domain').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); runDnsLookup(); }
+            });
+            document.getElementById('subnet-cidr').addEventListener('input', updateSubnetCalculator);
+            document.getElementById('subnet-obj-name').addEventListener('input', updateSubnetCalculator);
+
+            // Inicializa renderizações iniciais
+            renderTrocaChecklist();
+            updateSubnetCalculator();
         }
 
+        // =============================================================
+        // INICIALIZAÇÃO SEGURA
+        // =============================================================
         function bootstrap() {
             initTheme();
+            initSidebarState();
             bindEvents();
             initDatabase();
         }
