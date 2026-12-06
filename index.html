@@ -183,17 +183,17 @@
         <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-forti-orange/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="w-full max-w-md bg-noc-panel border border-noc-border rounded-2xl shadow-2xl p-6 sm:p-8 relative z-10 animate-fade-in">
-            <div class="flex flex-col items-center text-center mb-8">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-forti-red to-forti-orange flex items-center justify-center shadow-lg shadow-forti-red/25 mb-4">
-                    <i class="fa-solid fa-terminal text-white text-2xl"></i>
+            <div id="login-error" class="hidden mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm space-y-2">
+                <div class="flex items-start gap-2">
+                    <i class="fa-solid fa-triangle-exclamation mt-0.5 shrink-0"></i>
+                    <span id="login-error-msg">Usuário ou senha inválidos.</span>
                 </div>
-                <h1 class="text-2xl font-bold text-white tracking-tight">FortiOps <span class="text-forti-red">CLI</span></h1>
-                <p class="text-sm text-slate-400 mt-1">Automação de Testes &amp; Troubleshooting FortiGate</p>
-            </div>
-
-            <div id="login-error" class="hidden mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-center gap-2">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-                <span id="login-error-msg">Usuário ou senha inválidos.</span>
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-red-500/20 text-[11px] text-red-300/90">
+                    <span id="login-error-detail" class="font-mono"></span>
+                    <button type="button" onclick="restoreDefaultAdminAccess()" class="underline hover:text-white font-semibold shrink-0">
+                        Restaurar admin / admin123
+                    </button>
+                </div>
             </div>
 
             <!-- Diagnóstico de Conexão Nuvem na Tela de Login -->
@@ -1610,8 +1610,8 @@ get system ha status</pre>
         function normalizeUser(u) {
             return {
                 ...u,
-                name: u.name || u.nome || u.username || u.email || 'Usuário',
-                username: String(u.username || u.login || u.email || '').trim(),
+                name: u.name || u.nome || u.username || u.email || u.login || u.user || 'Usuário',
+                username: String(u.username || u.login || u.email || u.user || u.usuario || '').trim(),
                 role: u.role || u.perfil || 'Analista',
                 active: u.active !== false && u.ativo !== false
             };
@@ -1620,7 +1620,7 @@ get system ha status</pre>
         function matchesUserLogin(user, typedLogin) {
             const target = String(typedLogin || '').trim().toLowerCase();
             if (!target || !user) return false;
-            const candidates = [user.username, user.email, user.login]
+            const candidates = [user.username, user.email, user.login, user.user, user.usuario]
                 .filter(v => v !== undefined && v !== null && String(v).trim() !== '')
                 .map(v => String(v).trim().toLowerCase());
             return candidates.includes(target);
@@ -1628,20 +1628,81 @@ get system ha status</pre>
 
         async function verifyUserPassword(user, plainPassword) {
             if (!user) return false;
-            const rawPass = user.password !== undefined ? user.password : user.senha;
-            if (rawPass !== undefined && rawPass !== null && String(rawPass) !== '') {
-                if (String(rawPass) === String(plainPassword)) return true;
-                if (/^[a-f0-9]{64}$/i.test(String(rawPass))) {
-                    const h = await sha256Hex(plainPassword);
-                    if (String(rawPass).toLowerCase() === h) return true;
-                }
-            }
-            const storedHash = user.passwordHash || user.hash;
-            if (storedHash) {
-                const h = await sha256Hex(plainPassword);
-                if (String(storedHash).toLowerCase() === h) return true;
+            const pwdStr = String(plainPassword ?? '');
+            const storedValues = [
+                user.password,
+                user.senha,
+                user.pass,
+                user.pwd,
+                user.passwordHash,
+                user.password_hash,
+                user.hash,
+                user.senhaHash
+            ].filter(v => v !== undefined && v !== null && String(v) !== '').map(v => String(v));
+
+            if (!storedValues.length) return false;
+
+            // 1. Comparação direta (texto plano)
+            if (storedValues.some(v => v === pwdStr)) return true;
+
+            // 2. Comparação Base64 (btoa)
+            try {
+                const b64 = btoa(pwdStr);
+                const b64Utf8 = btoa(unescape(encodeURIComponent(pwdStr)));
+                if (storedValues.some(v => v === b64 || v === b64Utf8)) return true;
+            } catch (e) { /* ignore */ }
+
+            // 3. Comparação SHA-256 (puro e variações com salt)
+            const shaCandidates = [
+                pwdStr,
+                pwdStr + 'fortiops',
+                'fortiops' + pwdStr,
+                pwdStr + '_fortiops',
+                'fortiops_' + pwdStr,
+                pwdStr + ':fortiops',
+                'fortiops:' + pwdStr,
+                pwdStr + 'fortiops_salt',
+                'fortiops_salt' + pwdStr,
+                (user.username || '') + ':' + pwdStr,
+                pwdStr + ':' + (user.username || '')
+            ];
+            for (const candidate of shaCandidates) {
+                const h = await sha256Hex(candidate);
+                if (storedValues.some(v => v.toLowerCase() === h)) return true;
             }
             return false;
+        }
+
+        async function restoreDefaultAdminAccess() {
+            try {
+                const adminHash = await sha256Hex(DEFAULT_ADMIN.password);
+                const existingAdmin = usersList.find(u => matchesUserLogin(u, 'admin'));
+                if (existingAdmin) {
+                    await dbUpdateUser(existingAdmin.id, {
+                        username: 'admin',
+                        password: DEFAULT_ADMIN.password,
+                        passwordHash: adminHash,
+                        role: 'Administrador',
+                        active: true
+                    });
+                } else {
+                    await dbAddUser({
+                        name: DEFAULT_ADMIN.name,
+                        username: DEFAULT_ADMIN.username,
+                        password: DEFAULT_ADMIN.password,
+                        passwordHash: adminHash,
+                        role: DEFAULT_ADMIN.role,
+                        active: true,
+                        createdAt: new Date().toISOString()
+                    });
+                }
+                document.getElementById('login-username').value = 'admin';
+                document.getElementById('login-password').value = 'admin123';
+                document.getElementById('login-error').classList.add('hidden');
+                showToast('Acesso padrão (admin / admin123) restaurado! Clique em Acessar Painel.', 'success');
+            } catch (err) {
+                showToast('Erro ao restaurar acesso admin: ' + (err.message || err), 'error');
+            }
         }
 
         // =============================================================
@@ -2855,6 +2916,7 @@ module.exports = async (req, res) => {
                 const password = document.getElementById('login-password').value;
                 const errBox = document.getElementById('login-error');
                 const errMsg = document.getElementById('login-error-msg');
+                const errDetail = document.getElementById('login-error-detail');
 
                 const candidates = usersList.filter(u => matchesUserLogin(u, username));
                 let found = null;
@@ -2866,14 +2928,23 @@ module.exports = async (req, res) => {
                 }
 
                 if (!found) {
-                    errMsg.textContent = usersList.length === 0
-                        ? 'Aguarde o carregamento dos usuários e tente novamente.'
-                        : 'Usuário ou senha inválidos.';
+                    const sourceLabel = useCloudDB ? 'Nuvem' : 'Local';
+                    if (usersList.length === 0) {
+                        errMsg.textContent = 'Nenhum usuário carregado no banco de dados.';
+                    } else if (candidates.length > 0) {
+                        errMsg.textContent = 'Senha incorreta para este usuário.';
+                    } else {
+                        errMsg.textContent = 'Usuário não encontrado.';
+                    }
+                    if (errDetail) {
+                        errDetail.textContent = `Banco: ${sourceLabel} (${usersList.length} usuário${usersList.length === 1 ? '' : 's'})`;
+                    }
                     errBox.classList.remove('hidden');
                     return;
                 }
                 if (found.active === false) {
                     errMsg.textContent = 'Este usuário está desativado. Contate o administrador.';
+                    if (errDetail) errDetail.textContent = '';
                     errBox.classList.remove('hidden');
                     return;
                 }
